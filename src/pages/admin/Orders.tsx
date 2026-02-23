@@ -4,11 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useNavigate } from "react-router-dom";
-import { Search, Eye, ClipboardPaste, Truck, Loader2 } from "lucide-react";
+import { Search, Eye, ClipboardPaste, Truck, Loader2, ChevronDown, ChevronUp, X, Package } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import CourierResultCards from "@/components/admin/CourierResultCards";
 
@@ -30,6 +30,11 @@ const statusColors: Record<string, string> = {
   cancelled: "bg-red-100 text-red-800",
 };
 
+interface CourierCacheEntry {
+  data: any;
+  loading: boolean;
+}
+
 export default function AdminOrders() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -37,6 +42,8 @@ export default function AdminOrders() {
   const [courierPhone, setCourierPhone] = useState("");
   const [courierData, setCourierData] = useState<any>(null);
   const [courierLoading, setCourierLoading] = useState(false);
+  const [courierResults, setCourierResults] = useState<Record<string, CourierCacheEntry>>({});
+  const [expandedCourier, setExpandedCourier] = useState<string | null>(null);
   const pageSize = 20;
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -71,6 +78,33 @@ export default function AdminOrders() {
     }
   };
 
+  const checkCourierInline = async (orderId: string, phone: string) => {
+    // If already loaded, just toggle expand
+    if (courierResults[orderId]?.data) {
+      setExpandedCourier(expandedCourier === orderId ? null : orderId);
+      return;
+    }
+    // Set loading
+    setCourierResults(prev => ({ ...prev, [orderId]: { data: null, loading: true } }));
+    try {
+      const { data, error } = await supabase.functions.invoke('courier-check', {
+        body: { phone },
+      });
+      if (error) throw error;
+      setCourierResults(prev => ({ ...prev, [orderId]: { data, loading: false } }));
+    } catch (err: any) {
+      toast({ title: "কুরিয়ার চেক ব্যর্থ", description: err.message, variant: "destructive" });
+      setCourierResults(prev => ({ ...prev, [orderId]: { data: null, loading: false } }));
+    }
+  };
+
+  const getMiniStats = (orderId: string) => {
+    const entry = courierResults[orderId];
+    if (!entry?.data?.courierData?.summary) return null;
+    const s = entry.data.courierData.summary;
+    return { total: s.total_parcel, cancelled: s.cancelled_parcel, successRate: s.success_ratio };
+  };
+
   const { data, isLoading } = useQuery({
     queryKey: ["admin-orders", search, statusFilter, page],
     queryFn: async () => {
@@ -95,9 +129,17 @@ export default function AdminOrders() {
       <h1 className="text-2xl font-bold">অর্ডার ম্যানেজমেন্ট</h1>
 
       {/* Courier Check Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2"><Truck className="h-4 w-4" /> কুরিয়ার স্ট্যাটাস চেক</CardTitle>
+      <Card className="border-primary/20">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <Truck className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <CardTitle className="text-lg">কুরিয়ার স্ট্যাটাস চেকার</CardTitle>
+              <CardDescription>ফোন নম্বর দিয়ে কাস্টমারের কুরিয়ার হিস্টোরি দেখুন</CardDescription>
+            </div>
+          </div>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex gap-2">
@@ -171,7 +213,7 @@ export default function AdminOrders() {
                   <TableRow>
                     <TableHead>অর্ডার আইডি</TableHead>
                     <TableHead>কাস্টমার</TableHead>
-                    <TableHead>ফোন</TableHead>
+                    <TableHead>ফোন / কুরিয়ার</TableHead>
                     <TableHead>টোটাল</TableHead>
                     <TableHead>স্ট্যাটাস</TableHead>
                     <TableHead>তারিখ</TableHead>
@@ -179,36 +221,103 @@ export default function AdminOrders() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data?.orders.map((order: any) => (
-                    <TableRow key={order.id}>
-                      <TableCell className="font-mono text-xs">{order.order_number}</TableCell>
-                      <TableCell>{order.customer_name}</TableCell>
-                      <TableCell>
-                        <span className="mr-1">{order.customer_phone}</span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6 inline-flex"
-                          onClick={() => checkCourier(order.customer_phone)}
-                          title="কুরিয়ার চেক"
-                        >
-                          <Truck className="h-3 w-3" />
-                        </Button>
-                      </TableCell>
-                      <TableCell>৳{Number(order.total_amount).toLocaleString()}</TableCell>
-                      <TableCell>
-                        <Badge className={statusColors[order.order_status] || ""} variant="outline">
-                          {statusLabels[order.order_status] || order.order_status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-xs">{new Date(order.created_at).toLocaleDateString("bn-BD")}</TableCell>
-                      <TableCell>
-                        <Button variant="ghost" size="icon" onClick={() => navigate(`/admin/orders/${order.id}`)}>
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {data?.orders.map((order: any) => {
+                    const entry = courierResults[order.id];
+                    const miniStats = getMiniStats(order.id);
+                    const isExpanded = expandedCourier === order.id;
+
+                    return (
+                      <>
+                        <TableRow key={order.id}>
+                          <TableCell className="font-mono text-xs">{order.order_number}</TableCell>
+                          <TableCell>{order.customer_name}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-sm">{order.customer_phone}</span>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-6 w-6 shrink-0"
+                                onClick={() => checkCourierInline(order.id, order.customer_phone)}
+                                title="কুরিয়ার চেক"
+                                disabled={entry?.loading}
+                              >
+                                {entry?.loading ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <Truck className="h-3 w-3" />
+                                )}
+                              </Button>
+
+                              {/* Mini stats badge */}
+                              {miniStats && (
+                                <div className="flex items-center gap-1.5">
+                                  <Badge variant="outline" className="text-xs px-1.5 py-0 h-5 gap-1 font-mono">
+                                    <Package className="h-2.5 w-2.5" />
+                                    {miniStats.total}/{miniStats.cancelled}
+                                  </Badge>
+                                  <Badge
+                                    variant="outline"
+                                    className={`text-xs px-1.5 py-0 h-5 font-mono ${
+                                      miniStats.successRate >= 80 ? "border-green-300 text-green-700 bg-green-50" :
+                                      miniStats.successRate >= 50 ? "border-yellow-300 text-yellow-700 bg-yellow-50" :
+                                      "border-red-300 text-red-700 bg-red-50"
+                                    }`}
+                                  >
+                                    {miniStats.successRate}%
+                                  </Badge>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-5 w-5"
+                                    onClick={() => setExpandedCourier(isExpanded ? null : order.id)}
+                                    title={isExpanded ? "বন্ধ করুন" : "বিস্তারিত দেখুন"}
+                                  >
+                                    {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>৳{Number(order.total_amount).toLocaleString()}</TableCell>
+                          <TableCell>
+                            <Badge className={statusColors[order.order_status] || ""} variant="outline">
+                              {statusLabels[order.order_status] || order.order_status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-xs">{new Date(order.created_at).toLocaleDateString("bn-BD")}</TableCell>
+                          <TableCell>
+                            <Button variant="ghost" size="icon" onClick={() => navigate(`/admin/orders/${order.id}`)}>
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+
+                        {/* Expanded courier details row */}
+                        {isExpanded && entry?.data && (
+                          <TableRow key={`${order.id}-courier`} className="bg-muted/30 hover:bg-muted/30">
+                            <TableCell colSpan={7} className="p-4">
+                              <div className="flex items-center justify-between mb-3">
+                                <h4 className="text-sm font-semibold flex items-center gap-2">
+                                  <Truck className="h-4 w-4 text-primary" />
+                                  কুরিয়ার ডিটেইলস — {order.customer_phone}
+                                </h4>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-6 w-6"
+                                  onClick={() => setExpandedCourier(null)}
+                                >
+                                  <X className="h-3.5 w-3.5" />
+                                </Button>
+                              </div>
+                              <CourierResultCards data={entry.data} />
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </>
+                    );
+                  })}
                   {data?.orders.length === 0 && (
                     <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">কোনো অর্ডার নেই</TableCell></TableRow>
                   )}
