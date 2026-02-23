@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { type Product, formatPrice, getWhatsAppLink } from "@/data/products";
-import { User, Phone, MapPin, X, Tag, StickyNote } from "lucide-react";
+import { type Product, formatPrice } from "@/data/products";
+import { User, Phone, MapPin, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Props {
   open: boolean;
@@ -22,13 +24,14 @@ const shippingOptions: { id: ShippingZone; label: string; price: number }[] = [
 ];
 
 const CodOrderModal = ({ open, onOpenChange, product, quantity }: Props) => {
+  const navigate = useNavigate();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [shipping, setShipping] = useState<ShippingZone>("dhaka");
   const [coupon, setCoupon] = useState("");
-  const [couponApplied, setCouponApplied] = useState(false);
   const [orderNote, setOrderNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const subtotal = product.price * quantity;
   const deliveryCharge = shippingOptions.find((s) => s.id === shipping)!.price;
@@ -36,35 +39,82 @@ const CodOrderModal = ({ open, onOpenChange, product, quantity }: Props) => {
 
   const handleApplyCoupon = () => {
     if (!coupon.trim()) return;
-    // Placeholder — real coupon logic later with backend
     toast.error("এই কুপনটি বৈধ নয়");
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!name.trim()) { toast.error("আপনার নাম দিন"); return; }
     if (!phone.trim() || phone.length < 11) { toast.error("সঠিক ফোন নাম্বার দিন"); return; }
     if (!address.trim()) { toast.error("আপনার ঠিকানা দিন"); return; }
+    if (submitting) return;
+    setSubmitting(true);
 
-    const shippingLabel = shippingOptions.find((s) => s.id === shipping)!.label;
-    const message = `🛒 ক্যাশ অন ডেলিভারি অর্ডার - GadgetGram
+    try {
+      const shippingLabel = shippingOptions.find((s) => s.id === shipping)!.label;
 
-👤 নাম: ${name.trim()}
-📞 ফোন: ${phone.trim()}
-📍 ঠিকানা: ${address.trim()}
-🚚 শিপিং: ${shippingLabel}
+      const { data: order, error: orderError } = await supabase
+        .from("orders")
+        .insert({
+          order_number: "",
+          customer_name: name.trim(),
+          customer_phone: phone.trim(),
+          shipping_address: {
+            division: shippingLabel,
+            address: address.trim(),
+          },
+          payment_method: "ক্যাশ অন ডেলিভারি",
+          subtotal,
+          delivery_charge: deliveryCharge,
+          total_amount: total,
+          notes: orderNote.trim() || null,
+        })
+        .select("id, order_number")
+        .single();
 
-📦 প্রোডাক্ট:
-${product.name} x${quantity} = ${formatPrice(subtotal)}
+      if (orderError) throw orderError;
 
-💰 সাব টোটাল: ${formatPrice(subtotal)}
-🚚 ডেলিভারি চার্জ: ${formatPrice(deliveryCharge)}
-💵 সর্বমোট: ${formatPrice(total)}
-${orderNote ? `\n📝 অর্ডার নোট: ${orderNote}` : ""}`;
+      const { error: itemsError } = await supabase.from("order_items").insert({
+        order_id: order.id,
+        product_name: product.name,
+        unit_price: product.price,
+        quantity,
+        total_price: subtotal,
+      });
+      if (itemsError) throw itemsError;
 
-    const link = `https://wa.me/8801XXXXXXXXX?text=${encodeURIComponent(message)}`;
-    window.open(link, "_blank");
-    onOpenChange(false);
-    toast.success("WhatsApp এ অর্ডার পাঠানো হচ্ছে!");
+      onOpenChange(false);
+      toast.success("অর্ডার সফলভাবে সম্পন্ন হয়েছে!");
+      navigate(`/order-success/${order.order_number}`, {
+        state: {
+          orderNumber: order.order_number,
+          customerName: name.trim(),
+          customerPhone: phone.trim(),
+          customerEmail: "",
+          shippingAddress: {
+            division: shippingLabel,
+            district: "",
+            thana: "",
+            address: address.trim(),
+          },
+          paymentMethod: "ক্যাশ অন ডেলিভারি",
+          items: [{
+            name: product.name,
+            image: product.images[0],
+            quantity,
+            unitPrice: product.price,
+            totalPrice: subtotal,
+          }],
+          subtotal,
+          deliveryCharge,
+          total,
+        },
+      });
+    } catch (err: any) {
+      console.error("COD order error:", err);
+      toast.error("অর্ডার করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -86,12 +136,7 @@ ${orderNote ? `\n📝 অর্ডার নোট: ${orderNote}` : ""}`;
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="আপনার নাম"
-                className="rounded-xl pl-10"
-              />
+              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="আপনার নাম" className="rounded-xl pl-10" />
             </div>
           </div>
 
@@ -102,13 +147,7 @@ ${orderNote ? `\n📝 অর্ডার নোট: ${orderNote}` : ""}`;
             </label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="ফোন নাম্বার"
-                className="rounded-xl pl-10"
-                type="tel"
-              />
+              <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="ফোন নাম্বার" className="rounded-xl pl-10" type="tel" />
             </div>
           </div>
 
@@ -148,6 +187,7 @@ ${orderNote ? `\n📝 অর্ডার নোট: ${orderNote}` : ""}`;
                     <span className="font-bengali text-sm text-foreground">{opt.label}</span>
                   </div>
                   <span className="font-display text-sm font-bold text-foreground">Tk {opt.price.toFixed(2)}</span>
+                  <input type="radio" name="shipping" className="sr-only" checked={shipping === opt.id} onChange={() => setShipping(opt.id)} />
                 </label>
               ))}
             </div>
@@ -155,17 +195,8 @@ ${orderNote ? `\n📝 অর্ডার নোট: ${orderNote}` : ""}`;
 
           {/* Coupon */}
           <div className="flex gap-2">
-            <Input
-              value={coupon}
-              onChange={(e) => setCoupon(e.target.value)}
-              placeholder="কুপন কোড"
-              className="rounded-xl"
-            />
-            <Button
-              type="button"
-              onClick={handleApplyCoupon}
-              className="shrink-0 rounded-xl bg-accent px-6 text-accent-foreground hover:bg-accent/90"
-            >
+            <Input value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder="কুপন কোড" className="rounded-xl" />
+            <Button type="button" onClick={handleApplyCoupon} className="shrink-0 rounded-xl bg-accent px-6 text-accent-foreground hover:bg-accent/90">
               এপ্লাই
             </Button>
           </div>
@@ -173,11 +204,7 @@ ${orderNote ? `\n📝 অর্ডার নোট: ${orderNote}` : ""}`;
           {/* Product Summary */}
           <div className="flex items-center gap-3 rounded-xl border bg-card p-3">
             <div className="relative">
-              <img
-                src={product.images[0]}
-                alt={product.name}
-                className="h-14 w-14 rounded-lg object-cover"
-              />
+              <img src={product.images[0]} alt={product.name} className="h-14 w-14 rounded-lg object-cover" />
               {quantity > 1 && (
                 <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground">
                   {quantity}
@@ -209,21 +236,18 @@ ${orderNote ? `\n📝 অর্ডার নোট: ${orderNote}` : ""}`;
           {/* Order Note */}
           <div className="space-y-1.5">
             <label className="font-bengali text-sm font-semibold text-foreground">Order note</label>
-            <Input
-              value={orderNote}
-              onChange={(e) => setOrderNote(e.target.value)}
-              placeholder="Order note"
-              className="rounded-xl"
-            />
+            <Input value={orderNote} onChange={(e) => setOrderNote(e.target.value)} placeholder="Order note" className="rounded-xl" />
           </div>
 
           {/* Submit */}
           <Button
             onClick={handleSubmit}
             size="lg"
+            disabled={submitting}
             className="w-full rounded-xl bg-success py-6 text-base font-bold text-success-foreground shadow-lg transition-all hover:bg-success/90"
           >
-            অর্ডার কনফার্ম করুন
+            {submitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
+            {submitting ? "অর্ডার হচ্ছে..." : "অর্ডার কনফার্ম করুন"}
           </Button>
         </div>
       </DialogContent>
