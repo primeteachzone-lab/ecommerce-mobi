@@ -1,3 +1,12 @@
+import appleWatchImg from "@/assets/products/apple-watch-ultra-2.jpg";
+import samsungWatchImg from "@/assets/products/samsung-galaxy-watch-6.jpg";
+import sonyEarbudsImg from "@/assets/products/sony-wf-1000xm5.jpg";
+import airpodsImg from "@/assets/products/airpods-pro-2.jpg";
+import ankerImg from "@/assets/products/anker-powercore-26800.jpg";
+import samsungBatteryImg from "@/assets/products/samsung-wireless-battery.jpg";
+import echoDotImg from "@/assets/products/echo-dot-5.jpg";
+import nestMiniImg from "@/assets/products/google-nest-mini.jpg";
+
 export type Category = "smartwatch" | "earphone" | "powerbank" | "smarthome";
 
 export interface Product {
@@ -30,7 +39,7 @@ export const products: Product[] = [
     price: 89999,
     originalPrice: 95000,
     category: "smartwatch",
-    images: ["/placeholder.svg"],
+    images: [appleWatchImg],
     specs: [
       { label: "ডিসপ্লে", value: "49mm Always-On Retina LTPO OLED" },
       { label: "ব্যাটারি", value: "৩৬ ঘণ্টা (সাধারণ ব্যবহার)" },
@@ -48,7 +57,7 @@ export const products: Product[] = [
     fullDescription: "Samsung Galaxy Watch 6 Classic তার রোটেটিং বেজেল ডিজাইনের জন্য বিখ্যাত। Wear OS চালিত, BioActive সেন্সর সহ স্বাস্থ্য মনিটরিং এবং স্টাইলিশ লুকের এক অনন্য সমন্বয়।",
     price: 34999,
     category: "smartwatch",
-    images: ["/placeholder.svg"],
+    images: [samsungWatchImg],
     specs: [
       { label: "ডিসপ্লে", value: "47mm Super AMOLED" },
       { label: "ব্যাটারি", value: "৪০+ ঘণ্টা" },
@@ -65,7 +74,7 @@ export const products: Product[] = [
     fullDescription: "Sony WF-1000XM5 বিশ্বের সেরা নয়েজ ক্যান্সেলিং ট্রু ওয়্যারলেস ইয়ারবাড। LDAC, DSEE Extreme, এবং মাল্টিপয়েন্ট কানেকশন সহ এটি অডিওফাইলদের জন্য তৈরি।",
     price: 25000,
     category: "earphone",
-    images: ["/placeholder.svg"],
+    images: [sonyEarbudsImg],
     specs: [
       { label: "ড্রাইভার", value: "8.4mm Dynamic" },
       { label: "ANC", value: "Industry Leading" },
@@ -83,7 +92,7 @@ export const products: Product[] = [
     fullDescription: "AirPods Pro 2nd Generation এ রয়েছে H2 চিপ, অ্যাডাপ্টিভ অডিও, পার্সোনালাইজড স্প্যাশিয়াল অডিও এবং USB-C চার্জিং। Apple ইকোসিস্টেমের জন্য সেরা।",
     price: 22999,
     category: "earphone",
-    images: ["/placeholder.svg"],
+    images: [airpodsImg],
     specs: [
       { label: "চিপ", value: "Apple H2" },
       { label: "ANC", value: "অ্যাডাপ্টিভ ট্রান্সপারেন্সি" },
@@ -100,7 +109,7 @@ export const products: Product[] = [
     fullDescription: "Anker PowerCore 26800mAh পাওয়ার ব্যাংক দিয়ে আপনার ফোন ৬ বারেরও বেশি চার্জ করুন। ডুয়াল ইনপুট, ট্রিপল আউটপুট এবং PowerIQ টেকনোলজি সহ।",
     price: 4500,
     category: "powerbank",
-    images: ["/placeholder.svg"],
+    images: [ankerImg],
     specs: [
       { label: "ক্যাপাসিটি", value: "26800mAh" },
       { label: "আউটপুট", value: "3x USB-A (3A max)" },
@@ -118,7 +127,7 @@ export const products: Product[] = [
     price: 5999,
     originalPrice: 6999,
     category: "powerbank",
-    images: ["/placeholder.svg"],
+    images: [samsungBatteryImg],
     specs: [
       { label: "ক্যাপাসিটি", value: "10,000mAh" },
       { label: "ওয়্যারলেস", value: "Qi 15W" },
@@ -134,7 +143,7 @@ export const products: Product[] = [
     fullDescription: "Amazon Echo Dot 5th Gen এ রয়েছে উন্নত অডিও কোয়ালিটি, বিল্ট-ইন তাপমাত্রা সেন্সর, এবং Alexa ভয়েস কন্ট্রোল। আপনার স্মার্ট হোমের কেন্দ্রবিন্দু।",
     price: 4999,
     category: "smarthome",
-    images: ["/placeholder.svg"],
+    images: [echoDotImg],
     specs: [
       { label: "অ্যাসিস্ট্যান্ট", value: "Amazon Alexa" },
       { label: "স্পিকার", value: "1.73\" Full-Range" },
@@ -151,7 +160,7 @@ export const products: Product[] = [
     fullDescription: "Google Nest Mini দিয়ে আপনার বাড়িকে স্মার্ট করুন। Google Assistant দিয়ে লাইট নিয়ন্ত্রণ, মিউজিক প্লে, এবং প্রশ্নের উত্তর পান।",
     price: 3999,
     category: "smarthome",
-    images: ["/placeholder.svg"],
+    images: [nestMiniImg],
     specs: [
       { label: "অ্যাসিস্ট্যান্ট", value: "Google Assistant" },
       { label: "স্পিকার", value: "40mm Driver" },
