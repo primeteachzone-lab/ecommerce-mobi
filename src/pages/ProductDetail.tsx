@@ -13,6 +13,7 @@ import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
+import CodOrderModal from "@/components/CodOrderModal";
 
 const ProductDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -20,6 +21,7 @@ const ProductDetail = () => {
   const product = products.find((p) => p.id === id);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [codModalOpen, setCodModalOpen] = useState(false);
   const { addToCart } = useCart();
 
   useEffect(() => {
@@ -212,15 +214,13 @@ const ProductDetail = () => {
                         কার্টে যোগ করুন
                       </Button>
                       <Button
-                        asChild
                         size="lg"
                         className="w-full rounded-xl bg-success py-6 text-base font-bold text-success-foreground shadow-lg transition-all hover:bg-success/90 hover:shadow-xl"
                         disabled={product.stock === 0}
+                        onClick={() => setCodModalOpen(true)}
                       >
-                        <a href={getWhatsAppLink(`ক্যাশ অন ডেলিভারি অর্ডার: ${product.name} (${quantity}টি) - মূল্য: ${formatPrice(product.price * quantity)}`)} target="_blank" rel="noopener noreferrer">
-                          <Banknote className="mr-2 h-5 w-5" />
-                          ক্যাশ অন ডেলিভারিতে অর্ডার করুন
-                        </a>
+                        <Banknote className="mr-2 h-5 w-5" />
+                        ক্যাশ অন ডেলিভারিতে অর্ডার করুন
                       </Button>
                       <Button
                         asChild
@@ -417,14 +417,12 @@ const ProductDetail = () => {
               <ShoppingCart className="mr-1.5 h-4 w-4" /> কার্টে যোগ করুন
             </Button>
             <Button
-              asChild
               size="lg"
               className="flex-1 rounded-xl bg-success text-sm font-bold text-success-foreground"
               disabled={product.stock === 0}
+              onClick={() => setCodModalOpen(true)}
             >
-              <a href={getWhatsAppLink(`ক্যাশ অন ডেলিভারি: ${product.name} (${quantity}টি)`)} target="_blank" rel="noopener noreferrer">
-                <Banknote className="mr-1.5 h-4 w-4" /> ক্যাশ অন ডেলিভারি
-              </a>
+              <Banknote className="mr-1.5 h-4 w-4" /> ক্যাশ অন ডেলিভারি
             </Button>
           </div>
         </div>
@@ -436,6 +434,7 @@ const ProductDetail = () => {
       <div className="hidden lg:block">
         <FloatingWhatsApp />
       </div>
+      <CodOrderModal open={codModalOpen} onOpenChange={setCodModalOpen} product={product} quantity={quantity} />
     </div>
   );
 };

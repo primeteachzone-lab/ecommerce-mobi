@@ -1,0 +1,234 @@
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { type Product, formatPrice, getWhatsAppLink } from "@/data/products";
+import { User, Phone, MapPin, X, Tag, StickyNote } from "lucide-react";
+import { toast } from "sonner";
+
+interface Props {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  product: Product;
+  quantity: number;
+}
+
+type ShippingZone = "dhaka" | "chittagong" | "outside";
+
+const shippingOptions: { id: ShippingZone; label: string; price: number }[] = [
+  { id: "dhaka", label: "ঢাকা সিটির ভিতরে", price: 70 },
+  { id: "chittagong", label: "চট্টগ্রাম সিটির ভিতরে", price: 70 },
+  { id: "outside", label: "ঢাকা এবং চট্টগ্রাম সিটির বাহিরে", price: 130 },
+];
+
+const CodOrderModal = ({ open, onOpenChange, product, quantity }: Props) => {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [shipping, setShipping] = useState<ShippingZone>("dhaka");
+  const [coupon, setCoupon] = useState("");
+  const [couponApplied, setCouponApplied] = useState(false);
+  const [orderNote, setOrderNote] = useState("");
+
+  const subtotal = product.price * quantity;
+  const deliveryCharge = shippingOptions.find((s) => s.id === shipping)!.price;
+  const total = subtotal + deliveryCharge;
+
+  const handleApplyCoupon = () => {
+    if (!coupon.trim()) return;
+    // Placeholder — real coupon logic later with backend
+    toast.error("এই কুপনটি বৈধ নয়");
+  };
+
+  const handleSubmit = () => {
+    if (!name.trim()) { toast.error("আপনার নাম দিন"); return; }
+    if (!phone.trim() || phone.length < 11) { toast.error("সঠিক ফোন নাম্বার দিন"); return; }
+    if (!address.trim()) { toast.error("আপনার ঠিকানা দিন"); return; }
+
+    const shippingLabel = shippingOptions.find((s) => s.id === shipping)!.label;
+    const message = `🛒 ক্যাশ অন ডেলিভারি অর্ডার - GadgetGram
+
+👤 নাম: ${name.trim()}
+📞 ফোন: ${phone.trim()}
+📍 ঠিকানা: ${address.trim()}
+🚚 শিপিং: ${shippingLabel}
+
+📦 প্রোডাক্ট:
+${product.name} x${quantity} = ${formatPrice(subtotal)}
+
+💰 সাব টোটাল: ${formatPrice(subtotal)}
+🚚 ডেলিভারি চার্জ: ${formatPrice(deliveryCharge)}
+💵 সর্বমোট: ${formatPrice(total)}
+${orderNote ? `\n📝 অর্ডার নোট: ${orderNote}` : ""}`;
+
+    const link = `https://wa.me/8801XXXXXXXXX?text=${encodeURIComponent(message)}`;
+    window.open(link, "_blank");
+    onOpenChange(false);
+    toast.success("WhatsApp এ অর্ডার পাঠানো হচ্ছে!");
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="text-center font-display text-xl font-extrabold text-foreground">
+            ক্যাশ অন ডেলিভারিতে
+            <br />
+            অর্ডার করতে আপনার তথ্য দিন
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-5 pt-2">
+          {/* Name */}
+          <div className="space-y-1.5">
+            <label className="font-bengali text-sm font-semibold text-foreground">
+              আপনার নাম <span className="text-destructive">*</span>
+            </label>
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="আপনার নাম"
+                className="rounded-xl pl-10"
+              />
+            </div>
+          </div>
+
+          {/* Phone */}
+          <div className="space-y-1.5">
+            <label className="font-bengali text-sm font-semibold text-foreground">
+              ফোন নাম্বার <span className="text-destructive">*</span>
+            </label>
+            <div className="relative">
+              <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="ফোন নাম্বার"
+                className="rounded-xl pl-10"
+                type="tel"
+              />
+            </div>
+          </div>
+
+          {/* Address */}
+          <div className="space-y-1.5">
+            <label className="font-bengali text-sm font-semibold text-foreground">
+              এড্রেস <span className="text-destructive">*</span>
+            </label>
+            <div className="relative">
+              <MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+              <textarea
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="এড্রেস"
+                className="flex min-h-[60px] w-full rounded-xl border border-input bg-background pl-10 pr-3 py-2.5 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+          </div>
+
+          {/* Shipping Method */}
+          <div className="space-y-3">
+            <h3 className="font-bengali text-sm font-semibold text-foreground">শিপিং মেথড</h3>
+            <div className="space-y-2 rounded-xl border bg-card p-1">
+              {shippingOptions.map((opt) => (
+                <label
+                  key={opt.id}
+                  className={`flex cursor-pointer items-center justify-between rounded-lg px-4 py-3 transition-colors ${
+                    shipping === opt.id ? "bg-secondary" : "hover:bg-secondary/50"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
+                      shipping === opt.id ? "border-accent" : "border-muted-foreground/40"
+                    }`}>
+                      {shipping === opt.id && <div className="h-2.5 w-2.5 rounded-full bg-accent" />}
+                    </div>
+                    <span className="font-bengali text-sm text-foreground">{opt.label}</span>
+                  </div>
+                  <span className="font-display text-sm font-bold text-foreground">Tk {opt.price.toFixed(2)}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Coupon */}
+          <div className="flex gap-2">
+            <Input
+              value={coupon}
+              onChange={(e) => setCoupon(e.target.value)}
+              placeholder="কুপন কোড"
+              className="rounded-xl"
+            />
+            <Button
+              type="button"
+              onClick={handleApplyCoupon}
+              className="shrink-0 rounded-xl bg-accent px-6 text-accent-foreground hover:bg-accent/90"
+            >
+              এপ্লাই
+            </Button>
+          </div>
+
+          {/* Product Summary */}
+          <div className="flex items-center gap-3 rounded-xl border bg-card p-3">
+            <div className="relative">
+              <img
+                src={product.images[0]}
+                alt={product.name}
+                className="h-14 w-14 rounded-lg object-cover"
+              />
+              {quantity > 1 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground">
+                  {quantity}
+                </span>
+              )}
+            </div>
+            <div className="flex-1">
+              <p className="font-display text-sm font-bold text-card-foreground line-clamp-1">{product.name}</p>
+            </div>
+            <p className="font-display text-sm font-bold text-foreground">{formatPrice(subtotal)}</p>
+          </div>
+
+          {/* Totals */}
+          <div className="space-y-2 rounded-xl border bg-secondary/30 p-4">
+            <div className="flex justify-between text-sm">
+              <span className="font-bengali font-semibold text-muted-foreground">সাব টোটাল</span>
+              <span className="font-display font-bold text-foreground">{formatPrice(subtotal)}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="font-bengali font-semibold text-muted-foreground">ডেলিভারি চার্জ</span>
+              <span className="font-display font-bold text-foreground">{formatPrice(deliveryCharge)}</span>
+            </div>
+            <div className="flex justify-between border-t pt-2">
+              <span className="font-bengali text-base font-bold text-foreground">সর্বমোট</span>
+              <span className="font-display text-xl font-extrabold text-foreground">{formatPrice(total)}</span>
+            </div>
+          </div>
+
+          {/* Order Note */}
+          <div className="space-y-1.5">
+            <label className="font-bengali text-sm font-semibold text-foreground">Order note</label>
+            <Input
+              value={orderNote}
+              onChange={(e) => setOrderNote(e.target.value)}
+              placeholder="Order note"
+              className="rounded-xl"
+            />
+          </div>
+
+          {/* Submit */}
+          <Button
+            onClick={handleSubmit}
+            size="lg"
+            className="w-full rounded-xl bg-success py-6 text-base font-bold text-success-foreground shadow-lg transition-all hover:bg-success/90"
+          >
+            অর্ডার কনফার্ম করুন
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default CodOrderModal;
