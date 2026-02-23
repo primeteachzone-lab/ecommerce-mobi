@@ -52,13 +52,14 @@ export default function AdminOrders() {
     }
   };
 
-  const checkCourier = async () => {
-    if (!courierPhone) return;
+  const checkCourier = async (phone?: string) => {
+    const phoneToCheck = phone || courierPhone;
+    if (!phoneToCheck) return;
     setCourierLoading(true);
     setCourierData(null);
     try {
       const { data, error } = await supabase.functions.invoke('courier-check', {
-        body: { phone: courierPhone },
+        body: { phone: phoneToCheck },
       });
       if (error) throw error;
       setCourierData(data);
@@ -116,7 +117,7 @@ export default function AdminOrders() {
                 <ClipboardPaste className="h-4 w-4" />
               </Button>
             </div>
-            <Button onClick={checkCourier} disabled={courierLoading || !courierPhone}>
+            <Button onClick={() => checkCourier()} disabled={courierLoading || !courierPhone}>
               {courierLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Truck className="h-4 w-4 mr-1" />}
               চেক করুন
             </Button>
@@ -198,7 +199,18 @@ export default function AdminOrders() {
                     <TableRow key={order.id}>
                       <TableCell className="font-mono text-xs">{order.order_number}</TableCell>
                       <TableCell>{order.customer_name}</TableCell>
-                      <TableCell>{order.customer_phone}</TableCell>
+                      <TableCell>
+                        <span className="mr-1">{order.customer_phone}</span>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 inline-flex"
+                          onClick={() => checkCourier(order.customer_phone)}
+                          title="কুরিয়ার চেক"
+                        >
+                          <Truck className="h-3 w-3" />
+                        </Button>
+                      </TableCell>
                       <TableCell>৳{Number(order.total_amount).toLocaleString()}</TableCell>
                       <TableCell>
                         <Badge className={statusColors[order.order_status] || ""} variant="outline">
