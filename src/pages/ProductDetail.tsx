@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import {
   MessageCircle, Phone, Star, ChevronLeft, ShieldCheck, Truck, Headset,
-  ArrowRight, Check,
+  ArrowRight, Check, Minus, Plus, ShoppingCart, Banknote,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -17,6 +17,7 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const product = products.find((p) => p.id === id);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -164,17 +165,57 @@ const ProductDetail = () => {
                       {stock.text}
                     </div>
 
+                    {/* Quantity Selector */}
+                    <div className="space-y-2">
+                      <label className="font-bengali text-sm font-semibold text-foreground">পরিমাণ</label>
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center overflow-hidden rounded-xl border-2 border-border">
+                          <button
+                            onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                            className="flex h-11 w-11 items-center justify-center transition-colors hover:bg-secondary"
+                            disabled={quantity <= 1}
+                          >
+                            <Minus className="h-4 w-4 text-muted-foreground" />
+                          </button>
+                          <span className="flex h-11 w-14 items-center justify-center border-x-2 border-border font-display text-base font-bold text-foreground">
+                            {quantity}
+                          </span>
+                          <button
+                            onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
+                            className="flex h-11 w-11 items-center justify-center transition-colors hover:bg-secondary"
+                            disabled={quantity >= product.stock}
+                          >
+                            <Plus className="h-4 w-4 text-muted-foreground" />
+                          </button>
+                        </div>
+                        <span className="font-bengali text-xs text-muted-foreground">
+                          সর্বোচ্চ {product.stock}টি
+                        </span>
+                      </div>
+                    </div>
+
                     {/* CTA Buttons */}
                     <div className="space-y-3 pt-2">
+                      <Button
+                        asChild
+                        size="lg"
+                        className="w-full rounded-xl bg-accent py-6 text-base font-bold text-accent-foreground shadow-lg transition-all hover:bg-accent/90 hover:shadow-xl"
+                        disabled={product.stock === 0}
+                      >
+                        <a href={getWhatsAppLink(`${product.name} (${quantity}টি)`)} target="_blank" rel="noopener noreferrer">
+                          <ShoppingCart className="mr-2 h-5 w-5" />
+                          Add to Cart
+                        </a>
+                      </Button>
                       <Button
                         asChild
                         size="lg"
                         className="w-full rounded-xl bg-success py-6 text-base font-bold text-success-foreground shadow-lg transition-all hover:bg-success/90 hover:shadow-xl"
                         disabled={product.stock === 0}
                       >
-                        <a href={getWhatsAppLink(product.name)} target="_blank" rel="noopener noreferrer">
-                          <MessageCircle className="mr-2 h-5 w-5" />
-                          অর্ডার করতে WhatsApp এ মেসেজ দিন
+                        <a href={getWhatsAppLink(`ক্যাশ অন ডেলিভারি অর্ডার: ${product.name} (${quantity}টি) - মূল্য: ${formatPrice(product.price * quantity)}`)} target="_blank" rel="noopener noreferrer">
+                          <Banknote className="mr-2 h-5 w-5" />
+                          ক্যাশ অন ডেলিভারিতে অর্ডার করুন
                         </a>
                       </Button>
                       <Button
@@ -363,16 +404,21 @@ const ProductDetail = () => {
             <Button
               asChild
               size="lg"
+              className="flex-1 rounded-xl bg-accent text-sm font-bold text-accent-foreground"
+              disabled={product.stock === 0}
+            >
+              <a href={getWhatsAppLink(`${product.name} (${quantity}টি)`)} target="_blank" rel="noopener noreferrer">
+                <ShoppingCart className="mr-1.5 h-4 w-4" /> Add to Cart
+              </a>
+            </Button>
+            <Button
+              asChild
+              size="lg"
               className="flex-1 rounded-xl bg-success text-sm font-bold text-success-foreground"
               disabled={product.stock === 0}
             >
-              <a href={getWhatsAppLink(product.name)} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="mr-1.5 h-4 w-4" /> WhatsApp এ অর্ডার
-              </a>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-xl border-2 border-primary text-sm font-semibold text-primary">
-              <a href={`tel:${PHONE_NUMBER}`}>
-                <Phone className="mr-1.5 h-4 w-4" /> কল
+              <a href={getWhatsAppLink(`ক্যাশ অন ডেলিভারি: ${product.name} (${quantity}টি)`)} target="_blank" rel="noopener noreferrer">
+                <Banknote className="mr-1.5 h-4 w-4" /> ক্যাশ অন ডেলিভারি
               </a>
             </Button>
           </div>
