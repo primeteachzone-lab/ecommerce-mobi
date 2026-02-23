@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
-import { Menu, X, ChevronDown, MessageCircle } from "lucide-react";
+import { Menu, X, ChevronDown, MessageCircle, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { categories, getWhatsAppLink } from "@/data/products";
 import { motion, AnimatePresence } from "framer-motion";
+import { useCart } from "@/context/CartContext";
 
 const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { totalItems, setIsOpen } = useCart();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -35,8 +37,8 @@ const Header = () => {
         {/* Desktop Nav */}
         <nav className="hidden items-center gap-1 md:flex">
           {[
-            { label: "হোম", href: "#" },
-            { label: "সমস্ত প্রোডাক্ট", href: "#products" },
+            { label: "হোম", href: "/" },
+            { label: "সমস্ত প্রোডাক্ট", href: "/products" },
           ].map((item) => (
             <a key={item.label} href={item.href} className="rounded-lg px-4 py-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground">
               {item.label}
@@ -73,6 +75,17 @@ const Header = () => {
 
         {/* CTA + Mobile Toggle */}
         <div className="flex items-center gap-3">
+          <button
+            onClick={() => setIsOpen(true)}
+            className="relative flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-secondary"
+          >
+            <ShoppingCart className="h-5 w-5 text-foreground" />
+            {totalItems > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground shadow-sm">
+                {totalItems}
+              </span>
+            )}
+          </button>
           <Button asChild size="sm" className="hidden rounded-full bg-success px-5 text-success-foreground shadow-md transition-all hover:bg-success/90 hover:shadow-lg sm:inline-flex">
             <a href={getWhatsAppLink()} target="_blank" rel="noopener noreferrer">
               <MessageCircle className="mr-1.5 h-4 w-4" /> WhatsApp
