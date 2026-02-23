@@ -7,12 +7,10 @@ import WhyChooseUs from "@/components/WhyChooseUs";
 import Testimonials from "@/components/Testimonials";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
-import ProductDetailModal from "@/components/ProductDetailModal";
-import { products, type Product, type Category } from "@/data/products";
+import { products, type Category } from "@/data/products";
 
 const Index = () => {
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
-  const [detailProduct, setDetailProduct] = useState<Product | null>(null);
 
   return (
     <div className="min-h-screen bg-background">
@@ -23,18 +21,13 @@ const Index = () => {
         <FeaturedProducts
           products={products}
           selectedCategory={selectedCategory}
-          onDetails={setDetailProduct}
+          onDetails={() => {}}
         />
         <WhyChooseUs />
         <Testimonials />
       </main>
       <Footer />
       <FloatingWhatsApp />
-      <ProductDetailModal
-        product={detailProduct}
-        open={!!detailProduct}
-        onClose={() => setDetailProduct(null)}
-      />
     </div>
   );
 };
