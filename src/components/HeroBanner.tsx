@@ -13,9 +13,9 @@ const HeroBanner = () => {
         className="absolute inset-0 h-full w-full object-cover"
         loading="eager"
       />
-      {/* Multi-layer gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-primary/95 via-primary/75 to-primary/20" />
-      <div className="absolute inset-0 bg-gradient-to-t from-primary/50 via-transparent to-primary/10" />
+      {/* Multi-layer gradient overlay — cinematic dark */}
+      <div className="absolute inset-0 bg-gradient-to-r from-primary/95 via-primary/80 to-primary/30" />
+      <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-primary/20" />
 
       {/* Decorative elements */}
       <div className="absolute right-10 top-1/4 h-96 w-96 rounded-full bg-accent/8 blur-[120px]" />
