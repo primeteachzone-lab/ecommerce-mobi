@@ -11,6 +11,8 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import { useCart } from "@/context/CartContext";
+import { toast } from "sonner";
 
 const ProductDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -18,6 +20,7 @@ const ProductDetail = () => {
   const product = products.find((p) => p.id === id);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const { addToCart } = useCart();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -197,15 +200,16 @@ const ProductDetail = () => {
                     {/* CTA Buttons */}
                     <div className="space-y-3 pt-2">
                       <Button
-                        asChild
                         size="lg"
                         className="w-full rounded-xl bg-accent py-6 text-base font-bold text-accent-foreground shadow-lg transition-all hover:bg-accent/90 hover:shadow-xl"
                         disabled={product.stock === 0}
+                        onClick={() => {
+                          addToCart(product, quantity);
+                          toast.success(`${product.name} কার্টে যোগ হয়েছে!`);
+                        }}
                       >
-                        <a href={getWhatsAppLink(`${product.name} (${quantity}টি)`)} target="_blank" rel="noopener noreferrer">
-                          <ShoppingCart className="mr-2 h-5 w-5" />
-                          Add to Cart
-                        </a>
+                        <ShoppingCart className="mr-2 h-5 w-5" />
+                        কার্টে যোগ করুন
                       </Button>
                       <Button
                         asChild
@@ -402,14 +406,15 @@ const ProductDetail = () => {
         <div className="fixed bottom-0 left-0 right-0 z-40 border-t bg-background/95 p-3 backdrop-blur-xl lg:hidden">
           <div className="flex gap-2">
             <Button
-              asChild
               size="lg"
               className="flex-1 rounded-xl bg-accent text-sm font-bold text-accent-foreground"
               disabled={product.stock === 0}
+              onClick={() => {
+                addToCart(product, quantity);
+                toast.success(`${product.name} কার্টে যোগ হয়েছে!`);
+              }}
             >
-              <a href={getWhatsAppLink(`${product.name} (${quantity}টি)`)} target="_blank" rel="noopener noreferrer">
-                <ShoppingCart className="mr-1.5 h-4 w-4" /> Add to Cart
-              </a>
+              <ShoppingCart className="mr-1.5 h-4 w-4" /> কার্টে যোগ করুন
             </Button>
             <Button
               asChild
