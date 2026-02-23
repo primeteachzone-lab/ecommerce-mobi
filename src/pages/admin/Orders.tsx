@@ -8,11 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useNavigate } from "react-router-dom";
 import {
-  Search, Eye, ClipboardPaste, Truck, Loader2, ChevronDown, ChevronUp, X, Package,
-  Phone, MessageCircle, CheckCircle, ShoppingCart, Clock, PackageCheck, Ban
+  Search, Eye, Truck, Loader2, Phone, MessageCircle, CheckCircle, ShoppingCart, Clock, PackageCheck, Ban, Package
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import CourierResultCards from "@/components/admin/CourierResultCards";
 import OrderConfirmModal from "@/components/admin/OrderConfirmModal";
 
 const statusLabels: Record<string, string> = {
@@ -48,17 +46,10 @@ const statusIcons: Record<string, React.ReactNode> = {
   cancelled: <Ban className="h-3.5 w-3.5" />,
 };
 
-interface CourierCacheEntry { data: any; loading: boolean; }
-
 export default function AdminOrders() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(0);
-  const [courierPhone, setCourierPhone] = useState("");
-  const [courierData, setCourierData] = useState<any>(null);
-  const [courierLoading, setCourierLoading] = useState(false);
-  const [courierResults, setCourierResults] = useState<Record<string, CourierCacheEntry>>({});
-  const [expandedCourier, setExpandedCourier] = useState<string | null>(null);
   const [confirmOrder, setConfirmOrder] = useState<any>(null);
   const pageSize = 20;
   const navigate = useNavigate();
@@ -87,49 +78,6 @@ export default function AdminOrders() {
     return d.toDateString() === today.toDateString();
   }).length || 0;
 
-  const handlePaste = async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-      if (text) { setCourierPhone(text.trim()); toast({ title: "পেস্ট হয়েছে", description: text.trim() }); }
-    } catch { toast({ title: "পেস্ট করতে পারেনি", variant: "destructive" }); }
-  };
-
-  const checkCourier = async (phone?: string) => {
-    const p = phone || courierPhone;
-    if (!p) return;
-    setCourierLoading(true); setCourierData(null);
-    try {
-      const { data, error } = await supabase.functions.invoke('courier-check', { body: { phone: p } });
-      if (error) throw error;
-      setCourierData(data);
-    } catch (err: any) {
-      toast({ title: "কুরিয়ার চেক ব্যর্থ", description: err.message, variant: "destructive" });
-    } finally { setCourierLoading(false); }
-  };
-
-  const checkCourierInline = async (orderId: string, phone: string) => {
-    if (courierResults[orderId]?.data) {
-      setExpandedCourier(expandedCourier === orderId ? null : orderId);
-      return;
-    }
-    setCourierResults(prev => ({ ...prev, [orderId]: { data: null, loading: true } }));
-    try {
-      const { data, error } = await supabase.functions.invoke('courier-check', { body: { phone } });
-      if (error) throw error;
-      setCourierResults(prev => ({ ...prev, [orderId]: { data, loading: false } }));
-      setExpandedCourier(orderId);
-    } catch (err: any) {
-      toast({ title: "কুরিয়ার চেক ব্যর্থ", description: err.message, variant: "destructive" });
-      setCourierResults(prev => ({ ...prev, [orderId]: { data: null, loading: false } }));
-    }
-  };
-
-  const getMiniStats = (orderId: string) => {
-    const entry = courierResults[orderId];
-    if (!entry?.data?.courierData?.summary) return null;
-    const s = entry.data.courierData.summary;
-    return { total: s.total_parcel, cancelled: s.cancelled_parcel, successRate: s.success_ratio };
-  };
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ orderId, status, note }: { orderId: string; status: string; note?: string }) => {
@@ -186,37 +134,6 @@ export default function AdminOrders() {
         </div>
       </div>
 
-      {/* Courier Check Section */}
-      <Card className="border-primary/20">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <Truck className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <CardTitle className="text-lg">কুরিয়ার স্ট্যাটাস চেকার</CardTitle>
-              <CardDescription>ফোন নম্বর দিয়ে কাস্টমারের কুরিয়ার হিস্টোরি দেখুন</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Input placeholder="ফোন নাম্বার লিখুন বা পেস্ট করুন..." value={courierPhone}
-                onChange={(e) => setCourierPhone(e.target.value)} className="pr-10" />
-              <Button variant="ghost" size="icon" className="absolute right-1 top-1 h-8 w-8"
-                onClick={handlePaste} title="ক্লিপবোর্ড থেকে পেস্ট করুন">
-                <ClipboardPaste className="h-4 w-4" />
-              </Button>
-            </div>
-            <Button onClick={() => checkCourier()} disabled={courierLoading || !courierPhone}>
-              {courierLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Truck className="h-4 w-4 mr-1" />}
-              চেক করুন
-            </Button>
-          </div>
-          {courierData && <div className="pt-2"><CourierResultCards data={courierData} /></div>}
-        </CardContent>
-      </Card>
 
       {/* Status Filter Tags */}
       <div className="flex gap-2 flex-wrap">
@@ -270,13 +187,7 @@ export default function AdminOrders() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data?.orders.map((order: any) => {
-                    const entry = courierResults[order.id];
-                    const miniStats = getMiniStats(order.id);
-                    const isExpanded = expandedCourier === order.id;
-
-                    return (
-                      <> 
+                  {data?.orders.map((order: any) => (
                         <TableRow key={order.id}>
                           {/* Color dot */}
                           <TableCell className="pr-0">
@@ -288,30 +199,7 @@ export default function AdminOrders() {
                           </TableCell>
                           <TableCell className="font-medium">{order.customer_name}</TableCell>
                           <TableCell>
-                            <div className="flex items-center gap-1 flex-wrap">
-                              <span className="text-sm">{order.customer_phone}</span>
-                              <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0"
-                                onClick={() => checkCourierInline(order.id, order.customer_phone)}
-                                disabled={entry?.loading} title="কুরিয়ার চেক">
-                                {entry?.loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Truck className="h-3 w-3" />}
-                              </Button>
-                              {miniStats && (
-                                <div className="flex items-center gap-1">
-                                  <Badge variant="outline" className="text-xs px-1.5 py-0 h-5 gap-1 font-mono">
-                                    <Package className="h-2.5 w-2.5" />{miniStats.total}/{miniStats.cancelled}
-                                  </Badge>
-                                  <Badge variant="outline" className={`text-xs px-1.5 py-0 h-5 font-mono ${
-                                    miniStats.successRate >= 80 ? "border-green-300 text-green-700 bg-green-50" :
-                                    miniStats.successRate >= 50 ? "border-yellow-300 text-yellow-700 bg-yellow-50" :
-                                    "border-red-300 text-red-700 bg-red-50"
-                                  }`}>{miniStats.successRate}%</Badge>
-                                  <Button variant="ghost" size="icon" className="h-5 w-5"
-                                    onClick={() => setExpandedCourier(isExpanded ? null : order.id)}>
-                                    {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                                  </Button>
-                                </div>
-                              )}
-                            </div>
+                            <span className="text-sm">{order.customer_phone}</span>
                           </TableCell>
                           <TableCell className="font-semibold">৳{Number(order.total_amount).toLocaleString()}</TableCell>
                           <TableCell>
@@ -344,25 +232,7 @@ export default function AdminOrders() {
                             </div>
                           </TableCell>
                         </TableRow>
-
-                        {isExpanded && entry?.data && (
-                          <TableRow key={`${order.id}-courier`} className="bg-muted/30 hover:bg-muted/30">
-                            <TableCell colSpan={7} className="p-4">
-                              <div className="flex items-center justify-between mb-3">
-                                <h4 className="text-sm font-semibold flex items-center gap-2">
-                                  <Truck className="h-4 w-4 text-primary" /> কুরিয়ার ডিটেইলস — {order.customer_phone}
-                                </h4>
-                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setExpandedCourier(null)}>
-                                  <X className="h-3.5 w-3.5" />
-                                </Button>
-                              </div>
-                              <CourierResultCards data={entry.data} />
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </>
-                    );
-                  })}
+                  ))}
                   {data?.orders.length === 0 && (
                     <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">কোনো অর্ডার নেই</TableCell></TableRow>
                   )}
