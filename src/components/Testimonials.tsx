@@ -10,12 +10,12 @@ const reviews = [
 const Testimonials = () => (
   <section className="py-20 md:py-28">
     <div className="container">
-      <div className="mx-auto mb-14 max-w-xl text-center">
+      <div className="mx-auto mb-16 max-w-xl text-center">
         <motion.span
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="inline-block rounded-full bg-accent/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-accent"
+          className="inline-block rounded-full bg-accent/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-accent"
         >
           রিভিউ
         </motion.span>
@@ -24,7 +24,7 @@ const Testimonials = () => (
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
-          className="mt-4 font-display text-3xl font-extrabold text-foreground md:text-5xl"
+          className="mt-5 font-display text-3xl font-extrabold text-foreground md:text-5xl"
         >
           আমাদের কাস্টমাররা যা বলেন
         </motion.h2>
@@ -38,14 +38,14 @@ const Testimonials = () => (
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -4 }}
-            className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-7 shadow-premium transition-all duration-300 hover:shadow-premium-lg md:p-8"
+            whileHover={{ y: -6 }}
+            className="group relative overflow-hidden rounded-2xl border border-border/40 bg-card p-7 shadow-premium transition-all duration-500 hover:shadow-card-hover hover:border-border/60 md:p-8"
           >
             {/* Quote icon */}
-            <Quote className="mb-4 h-8 w-8 text-accent/20" />
+            <Quote className="mb-5 h-8 w-8 text-accent/15" />
 
             {/* Stars */}
-            <div className="mb-4 flex gap-1">
+            <div className="mb-4 flex gap-0.5">
               {Array.from({ length: 5 }).map((_, si) => (
                 <Star key={si} className={`h-4 w-4 ${si < r.rating ? "fill-accent text-accent" : "text-border"}`} />
               ))}
@@ -53,13 +53,13 @@ const Testimonials = () => (
 
             <p className="mb-6 font-bengali text-sm leading-relaxed text-muted-foreground">"{r.text}"</p>
 
-            <div className="flex items-center gap-3 border-t border-border/50 pt-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-accent/20 to-accent/5 font-display text-sm font-bold text-accent">
+            <div className="flex items-center gap-3 border-t border-border/30 pt-5">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-accent/20 to-accent/5 font-display text-sm font-bold text-accent">
                 {r.name.charAt(0)}
               </div>
               <div>
                 <p className="font-display text-sm font-bold text-card-foreground">{r.name}</p>
-                <p className="text-xs text-muted-foreground">{r.role}</p>
+                <p className="text-xs text-muted-foreground/70">{r.role}</p>
               </div>
             </div>
           </motion.div>
