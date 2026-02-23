@@ -1,12 +1,40 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from "react";
+import Header from "@/components/Header";
+import HeroBanner from "@/components/HeroBanner";
+import CategorySection from "@/components/CategorySection";
+import FeaturedProducts from "@/components/FeaturedProducts";
+import WhyChooseUs from "@/components/WhyChooseUs";
+import Testimonials from "@/components/Testimonials";
+import Footer from "@/components/Footer";
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import ProductDetailModal from "@/components/ProductDetailModal";
+import { products, type Product, type Category } from "@/data/products";
 
 const Index = () => {
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  const [detailProduct, setDetailProduct] = useState<Product | null>(null);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main>
+        <HeroBanner />
+        <CategorySection onSelect={setSelectedCategory} selected={selectedCategory} />
+        <FeaturedProducts
+          products={products}
+          selectedCategory={selectedCategory}
+          onDetails={setDetailProduct}
+        />
+        <WhyChooseUs />
+        <Testimonials />
+      </main>
+      <Footer />
+      <FloatingWhatsApp />
+      <ProductDetailModal
+        product={detailProduct}
+        open={!!detailProduct}
+        onClose={() => setDetailProduct(null)}
+      />
     </div>
   );
 };
