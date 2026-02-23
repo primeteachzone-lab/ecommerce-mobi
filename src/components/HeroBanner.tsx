@@ -2,20 +2,26 @@ import { Button } from "@/components/ui/button";
 import { ArrowDown, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import heroBg from "@/assets/hero-banner.jpg";
+import heroVideo from "@/assets/hero-video.mp4";
 
 const HeroBanner = () => {
   return (
     <section className="relative flex min-h-[90vh] items-center overflow-hidden">
-      {/* Background Image */}
-      <img
-        src={heroBg}
-        alt="প্রিমিয়াম স্মার্টওয়াচ"
+      {/* Video Background with image fallback */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        poster={heroBg}
         className="absolute inset-0 h-full w-full object-cover"
-        loading="eager"
-      />
+      >
+        <source src={heroVideo} type="video/mp4" />
+      </video>
+
       {/* Multi-layer gradient overlay — cinematic dark */}
-      <div className="absolute inset-0 bg-gradient-to-r from-primary/95 via-primary/80 to-primary/30" />
-      <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-primary/20" />
+      <div className="absolute inset-0 bg-gradient-to-r from-primary/95 via-primary/85 to-primary/40" />
+      <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-transparent to-primary/30" />
 
       {/* Decorative elements */}
       <div className="absolute right-10 top-1/4 h-96 w-96 rounded-full bg-accent/8 blur-[120px]" />
@@ -29,18 +35,19 @@ const HeroBanner = () => {
           transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-2xl"
         >
-          {/* Badge */}
+          {/* Badge with shimmer */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.5 }}
-            className="mb-8 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-5 py-2 text-sm font-semibold text-accent backdrop-blur-md"
+            className="mb-8 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-5 py-2 text-sm font-semibold text-accent backdrop-blur-md overflow-hidden relative"
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            প্রিমিয়াম কালেকশন ২০২৬
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-accent/15 to-transparent animate-shimmer bg-[length:200%_100%]" />
+            <Sparkles className="h-3.5 w-3.5 relative z-10" />
+            <span className="relative z-10">প্রিমিয়াম কালেকশন ২০২৬</span>
           </motion.div>
 
-          <h1 className="font-display text-5xl font-extrabold leading-[1.05] text-primary-foreground md:text-7xl lg:text-8xl">
+          <h1 className="font-display text-6xl font-extrabold leading-[1.02] text-primary-foreground md:text-8xl lg:text-9xl">
             টেকনোলজির
             <br />
             <span className="bg-gradient-to-r from-accent via-amber-300 to-accent bg-[length:200%_auto] bg-clip-text text-transparent animate-gradient-x">
@@ -48,7 +55,7 @@ const HeroBanner = () => {
             </span>
           </h1>
 
-          <p className="mt-7 max-w-lg text-lg font-light leading-relaxed text-primary-foreground/65 md:text-xl">
+          <p className="mt-7 max-w-lg text-xl font-light leading-relaxed text-primary-foreground/70 md:text-2xl">
             আধুনিক গ্যাজেট যা আপনার লাইফস্টাইলকে সম্পূর্ণ বদলে দেবে।
             <br className="hidden md:block" />
             প্রিমিয়াম কোয়ালিটি, বিশ্বস্ত সার্ভিস।
@@ -73,21 +80,24 @@ const HeroBanner = () => {
             </Button>
           </div>
 
-          {/* Stats */}
+          {/* 6 Stats */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.8, duration: 0.6 }}
-            className="mt-16 flex gap-10 border-t border-primary-foreground/10 pt-8 md:gap-14"
+            className="mt-16 grid grid-cols-3 gap-6 border-t border-primary-foreground/10 pt-8 md:grid-cols-6 md:gap-8"
           >
             {[
               { value: "৫০০+", label: "সন্তুষ্ট গ্রাহক" },
               { value: "১০০%", label: "অরিজিনাল" },
               { value: "২৪/৭", label: "সাপোর্ট" },
+              { value: "১০,০০০+", label: "প্রোডাক্ট সোল্ড" },
+              { value: "৩ বছর", label: "ওয়ারেন্টি" },
+              { value: "৫০+", label: "ব্র্যান্ড" },
             ].map((stat) => (
               <div key={stat.label}>
-                <p className="font-display text-3xl font-extrabold text-accent md:text-4xl">{stat.value}</p>
-                <p className="mt-1 text-xs font-medium tracking-wide text-primary-foreground/45">{stat.label}</p>
+                <p className="font-display text-2xl font-extrabold text-accent md:text-3xl">{stat.value}</p>
+                <p className="mt-1 text-[11px] font-medium tracking-wide text-primary-foreground/45">{stat.label}</p>
               </div>
             ))}
           </motion.div>

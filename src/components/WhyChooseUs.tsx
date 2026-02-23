@@ -1,4 +1,4 @@
-import { ShieldCheck, Truck, Headset } from "lucide-react";
+import { ShieldCheck, Truck, Headset, RotateCcw, Banknote, MapPin } from "lucide-react";
 import { motion } from "framer-motion";
 
 const items = [
@@ -16,6 +16,21 @@ const items = [
     icon: Headset,
     title: "২৪/৭ সাপোর্ট",
     desc: "যেকোনো সমস্যায় আমাদের দক্ষ সাপোর্ট টিম সবসময় আপনার পাশে আছে।",
+  },
+  {
+    icon: RotateCcw,
+    title: "ইজি রিটার্ন পলিসি",
+    desc: "প্রোডাক্ট পছন্দ না হলে সহজেই রিটার্ন বা এক্সচেঞ্জ করতে পারবেন।",
+  },
+  {
+    icon: Banknote,
+    title: "ক্যাশ অন ডেলিভারি",
+    desc: "পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন। আগে পেমেন্টের কোনো ঝামেলা নেই।",
+  },
+  {
+    icon: MapPin,
+    title: "সারা বাংলাদেশে ডেলিভারি",
+    desc: "ঢাকা সহ সারা বাংলাদেশে দ্রুত ও নিরাপদ হোম ডেলিভারি সার্ভিস।",
   },
 ];
 
@@ -46,14 +61,14 @@ const WhyChooseUs = () => (
         </motion.h2>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {items.map((item, i) => (
           <motion.div
             key={item.title}
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: i * 0.15, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
             whileHover={{ y: -6 }}
             className="group relative overflow-hidden rounded-2xl border border-primary-foreground/8 bg-primary-foreground/[0.04] p-8 backdrop-blur-sm transition-all duration-500 hover:border-accent/20 hover:bg-primary-foreground/[0.08] md:p-10"
           >
