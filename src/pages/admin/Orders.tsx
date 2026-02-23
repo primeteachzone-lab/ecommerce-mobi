@@ -8,7 +8,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useNavigate } from "react-router-dom";
-import { Search, Eye } from "lucide-react";
+import { Search, Eye, ClipboardPaste } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 const statusLabels: Record<string, string> = {
   pending: "পেন্ডিং",
@@ -34,6 +35,20 @@ export default function AdminOrders() {
   const [page, setPage] = useState(0);
   const pageSize = 20;
   const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const handlePaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setSearch(text.trim());
+        setPage(0);
+        toast({ title: "পেস্ট হয়েছে", description: text.trim() });
+      }
+    } catch {
+      toast({ title: "পেস্ট করতে পারেনি", variant: "destructive" });
+    }
+  };
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-orders", search, statusFilter, page],
@@ -67,8 +82,17 @@ export default function AdminOrders() {
                 placeholder="অর্ডার ID, নাম বা ফোন দিয়ে সার্চ..."
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-                className="pl-9"
+                className="pl-9 pr-10"
               />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 top-1 h-8 w-8"
+                onClick={handlePaste}
+                title="ক্লিপবোর্ড থেকে পেস্ট করুন"
+              >
+                <ClipboardPaste className="h-4 w-4" />
+              </Button>
             </div>
             <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(0); }}>
               <SelectTrigger className="w-40">
