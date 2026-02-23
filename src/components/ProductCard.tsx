@@ -2,15 +2,21 @@ import { Button } from "@/components/ui/button";
 import { type Product, formatPrice, getStockLabel } from "@/data/products";
 import { motion } from "framer-motion";
 import { Eye } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 interface Props {
   product: Product;
-  onDetails: (product: Product) => void;
+  onDetails?: (product: Product) => void;
   index: number;
 }
 
 const ProductCard = ({ product, onDetails, index }: Props) => {
   const stock = getStockLabel(product.stock);
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    navigate(`/product/${product.id}`);
+  };
 
   return (
     <motion.div
@@ -19,7 +25,8 @@ const ProductCard = ({ product, onDetails, index }: Props) => {
       viewport={{ once: true }}
       transition={{ delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -6 }}
-      className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-premium transition-all duration-300 hover:shadow-premium-lg"
+      className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border/60 bg-card shadow-premium transition-all duration-300 hover:shadow-premium-lg"
+      onClick={handleClick}
     >
       {/* Image */}
       <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-secondary to-secondary/50">
@@ -31,13 +38,9 @@ const ProductCard = ({ product, onDetails, index }: Props) => {
         />
         {/* Hover overlay */}
         <div className="absolute inset-0 flex items-center justify-center bg-primary/0 transition-all duration-300 group-hover:bg-primary/30">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileHover={{ opacity: 1, scale: 1 }}
-            className="hidden rounded-full bg-background/90 px-5 py-2 text-sm font-semibold text-foreground opacity-0 shadow-lg backdrop-blur-sm transition-opacity group-hover:block group-hover:opacity-100"
-          >
+          <div className="rounded-full bg-background/90 px-5 py-2 text-sm font-semibold text-foreground opacity-0 shadow-lg backdrop-blur-sm transition-opacity group-hover:opacity-100">
             <Eye className="mr-1.5 inline-block h-4 w-4" /> ডিটেলস
-          </motion.div>
+          </div>
         </div>
 
         {/* Badges */}
@@ -70,7 +73,7 @@ const ProductCard = ({ product, onDetails, index }: Props) => {
         </div>
 
         <Button
-          onClick={() => onDetails(product)}
+          onClick={(e) => { e.stopPropagation(); handleClick(); }}
           className="mt-5 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-md"
           size="lg"
           disabled={product.stock === 0}
