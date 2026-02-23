@@ -8,8 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Truck, Loader2, CheckCircle, XCircle, ClipboardPaste } from "lucide-react";
+import { ArrowLeft, Truck, Loader2, ClipboardPaste } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import CourierResultCards from "@/components/admin/CourierResultCards";
 
 const statusFlow = ["pending", "confirmed", "processing", "shipped", "delivered"];
 const statusLabels: Record<string, string> = {
@@ -185,24 +186,7 @@ export default function OrderDetail() {
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><Truck className="h-5 w-5" /> কুরিয়ার স্ট্যাটাস</CardTitle></CardHeader>
           <CardContent>
-            {courierData.courier_data ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {Object.entries(courierData.courier_data).map(([key, value]: [string, any]) => (
-                  <div key={key} className="flex items-center gap-2 p-2 rounded-md border text-sm">
-                    {value === true || value === "yes" ? (
-                      <CheckCircle className="h-4 w-4 text-green-600 shrink-0" />
-                    ) : (
-                      <XCircle className="h-4 w-4 text-red-400 shrink-0" />
-                    )}
-                    <span className="capitalize">{key.replace(/_/g, ' ')}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                {courierData.message || courierData.error || "কোনো ডেটা পাওয়া যায়নি।"}
-              </p>
-            )}
+            <CourierResultCards data={courierData} />
           </CardContent>
         </Card>
       )}

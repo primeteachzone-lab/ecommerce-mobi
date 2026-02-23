@@ -8,8 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useNavigate } from "react-router-dom";
-import { Search, Eye, ClipboardPaste, Truck, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { Search, Eye, ClipboardPaste, Truck, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import CourierResultCards from "@/components/admin/CourierResultCards";
 
 const statusLabels: Record<string, string> = {
   pending: "পেন্ডিং",
@@ -125,24 +126,7 @@ export default function AdminOrders() {
 
           {courierData && (
             <div className="pt-2">
-              {courierData.courier_data ? (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  {Object.entries(courierData.courier_data).map(([key, value]: [string, any]) => (
-                    <div key={key} className="flex items-center gap-2 p-2 rounded-md border text-sm">
-                      {value === true || value === "yes" ? (
-                        <CheckCircle className="h-4 w-4 text-green-600 shrink-0" />
-                      ) : (
-                        <XCircle className="h-4 w-4 text-red-400 shrink-0" />
-                      )}
-                      <span className="capitalize text-xs">{key.replace(/_/g, ' ')}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  {courierData.message || courierData.error || "কোনো ডেটা পাওয়া যায়নি।"}
-                </p>
-              )}
+              <CourierResultCards data={courierData} />
             </div>
           )}
         </CardContent>
