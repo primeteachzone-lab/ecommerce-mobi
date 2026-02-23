@@ -14,6 +14,7 @@ import Products from "./pages/Products";
 import Compare from "./pages/Compare";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
+import OrderSuccess from "./pages/OrderSuccess";
 import NotFound from "./pages/NotFound";
 
 // Admin
@@ -48,6 +49,7 @@ const App = () => (
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/products" element={<Products />} />
               <Route path="/compare" element={<Compare />} />
+              <Route path="/order-success/:orderNumber" element={<OrderSuccess />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:id" element={<BlogPost />} />
 
