@@ -14,16 +14,363 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      categories: {
+        Row: {
+          created_at: string | null
+          id: string
+          image_url: string | null
+          is_active: boolean | null
+          name: string
+          parent_id: string | null
+          slug: string
+          sort_order: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name: string
+          parent_id?: string | null
+          slug: string
+          sort_order?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name?: string
+          parent_id?: string | null
+          slug?: string
+          sort_order?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coupons: {
+        Row: {
+          code: string
+          created_at: string | null
+          discount_type: Database["public"]["Enums"]["discount_type"] | null
+          discount_value: number
+          id: string
+          is_active: boolean | null
+          max_discount: number | null
+          min_order: number | null
+          updated_at: string | null
+          usage_limit: number | null
+          used_count: number | null
+          valid_from: string | null
+          valid_to: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string | null
+          discount_type?: Database["public"]["Enums"]["discount_type"] | null
+          discount_value?: number
+          id?: string
+          is_active?: boolean | null
+          max_discount?: number | null
+          min_order?: number | null
+          updated_at?: string | null
+          usage_limit?: number | null
+          used_count?: number | null
+          valid_from?: string | null
+          valid_to?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string | null
+          discount_type?: Database["public"]["Enums"]["discount_type"] | null
+          discount_value?: number
+          id?: string
+          is_active?: boolean | null
+          max_discount?: number | null
+          min_order?: number | null
+          updated_at?: string | null
+          usage_limit?: number | null
+          used_count?: number | null
+          valid_from?: string | null
+          valid_to?: string | null
+        }
+        Relationships: []
+      }
+      inventory_log: {
+        Row: {
+          created_at: string | null
+          id: string
+          note: string | null
+          product_id: string
+          quantity_change: number
+          stock_after: number
+          stock_before: number
+          type: Database["public"]["Enums"]["inventory_type"]
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          note?: string | null
+          product_id: string
+          quantity_change: number
+          stock_after?: number
+          stock_before?: number
+          type: Database["public"]["Enums"]["inventory_type"]
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          note?: string | null
+          product_id?: string
+          quantity_change?: number
+          stock_after?: number
+          stock_before?: number
+          type?: Database["public"]["Enums"]["inventory_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_items: {
+        Row: {
+          id: string
+          order_id: string
+          product_id: string | null
+          product_name: string
+          quantity: number
+          total_price: number
+          unit_price: number
+        }
+        Insert: {
+          id?: string
+          order_id: string
+          product_id?: string | null
+          product_name: string
+          quantity?: number
+          total_price?: number
+          unit_price?: number
+        }
+        Update: {
+          id?: string
+          order_id?: string
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+          total_price?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          created_at: string | null
+          customer_email: string | null
+          customer_name: string
+          customer_phone: string
+          delivery_charge: number | null
+          fraud_score: number | null
+          id: string
+          ip_address: string | null
+          notes: string | null
+          order_number: string
+          order_status: Database["public"]["Enums"]["order_status"] | null
+          payment_method: string | null
+          payment_status: Database["public"]["Enums"]["payment_status"] | null
+          shipping_address: Json | null
+          subtotal: number | null
+          total_amount: number
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          customer_email?: string | null
+          customer_name: string
+          customer_phone: string
+          delivery_charge?: number | null
+          fraud_score?: number | null
+          id?: string
+          ip_address?: string | null
+          notes?: string | null
+          order_number: string
+          order_status?: Database["public"]["Enums"]["order_status"] | null
+          payment_method?: string | null
+          payment_status?: Database["public"]["Enums"]["payment_status"] | null
+          shipping_address?: Json | null
+          subtotal?: number | null
+          total_amount?: number
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          customer_email?: string | null
+          customer_name?: string
+          customer_phone?: string
+          delivery_charge?: number | null
+          fraud_score?: number | null
+          id?: string
+          ip_address?: string | null
+          notes?: string | null
+          order_number?: string
+          order_status?: Database["public"]["Enums"]["order_status"] | null
+          payment_method?: string | null
+          payment_status?: Database["public"]["Enums"]["payment_status"] | null
+          shipping_address?: Json | null
+          subtotal?: number | null
+          total_amount?: number
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          brand: string | null
+          category: string
+          cost_price: number | null
+          created_at: string | null
+          description: string | null
+          featured: boolean | null
+          id: string
+          images: string[] | null
+          low_stock_alert: number | null
+          name: string
+          rating: number | null
+          regular_price: number
+          review_count: number | null
+          sale_price: number | null
+          sku: string | null
+          specifications: Json | null
+          status: Database["public"]["Enums"]["product_status"] | null
+          stock_quantity: number
+          tags: string[] | null
+          updated_at: string | null
+        }
+        Insert: {
+          brand?: string | null
+          category?: string
+          cost_price?: number | null
+          created_at?: string | null
+          description?: string | null
+          featured?: boolean | null
+          id?: string
+          images?: string[] | null
+          low_stock_alert?: number | null
+          name: string
+          rating?: number | null
+          regular_price?: number
+          review_count?: number | null
+          sale_price?: number | null
+          sku?: string | null
+          specifications?: Json | null
+          status?: Database["public"]["Enums"]["product_status"] | null
+          stock_quantity?: number
+          tags?: string[] | null
+          updated_at?: string | null
+        }
+        Update: {
+          brand?: string | null
+          category?: string
+          cost_price?: number | null
+          created_at?: string | null
+          description?: string | null
+          featured?: boolean | null
+          id?: string
+          images?: string[] | null
+          low_stock_alert?: number | null
+          name?: string
+          rating?: number | null
+          regular_price?: number
+          review_count?: number | null
+          sale_price?: number | null
+          sku?: string | null
+          specifications?: Json | null
+          status?: Database["public"]["Enums"]["product_status"] | null
+          stock_quantity?: number
+          tags?: string[] | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role:
+        | "admin"
+        | "manager"
+        | "editor"
+        | "sales"
+        | "marketing"
+        | "accountant"
+      discount_type: "percentage" | "flat"
+      inventory_type: "sale" | "return" | "stock_in" | "adjustment"
+      order_status:
+        | "pending"
+        | "confirmed"
+        | "processing"
+        | "shipped"
+        | "delivered"
+        | "cancelled"
+      payment_status: "pending" | "completed" | "failed" | "refunded"
+      product_status: "active" | "inactive" | "draft"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +497,27 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: [
+        "admin",
+        "manager",
+        "editor",
+        "sales",
+        "marketing",
+        "accountant",
+      ],
+      discount_type: ["percentage", "flat"],
+      inventory_type: ["sale", "return", "stock_in", "adjustment"],
+      order_status: [
+        "pending",
+        "confirmed",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled",
+      ],
+      payment_status: ["pending", "completed", "failed", "refunded"],
+      product_status: ["active", "inactive", "draft"],
+    },
   },
 } as const
