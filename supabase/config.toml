@@ -1,1 +1,4 @@
 project_id = "aruectkoxvkivkbjymkb"
+
+[functions.courier-check]
+verify_jwt = false

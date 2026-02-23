@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Truck, Loader2, CheckCircle, XCircle } from "lucide-react";
 
 const statusFlow = ["pending", "confirmed", "processing", "shipped", "delivered"];
 const statusLabels: Record<string, string> = {
@@ -20,6 +21,8 @@ export default function OrderDetail() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const qc = useQueryClient();
+  const [courierData, setCourierData] = useState<any>(null);
+  const [courierLoading, setCourierLoading] = useState(false);
 
   const { data: order } = useQuery({
     queryKey: ["admin-order", id],
@@ -48,6 +51,23 @@ export default function OrderDetail() {
       toast({ title: "স্ট্যাটাস আপডেট হয়েছে" });
     },
   });
+
+  const checkCourier = async () => {
+    if (!order?.customer_phone) return;
+    setCourierLoading(true);
+    setCourierData(null);
+    try {
+      const { data, error } = await supabase.functions.invoke('courier-check', {
+        body: { phone: order.customer_phone },
+      });
+      if (error) throw error;
+      setCourierData(data);
+    } catch (err: any) {
+      toast({ title: "কুরিয়ার চেক ব্যর্থ", description: err.message, variant: "destructive" });
+    } finally {
+      setCourierLoading(false);
+    }
+  };
 
   if (!order) return <p className="text-center py-8">লোড হচ্ছে...</p>;
 
@@ -93,7 +113,12 @@ export default function OrderDetail() {
           <CardHeader><CardTitle>কাস্টমার তথ্য</CardTitle></CardHeader>
           <CardContent className="space-y-1 text-sm">
             <p><strong>নাম:</strong> {order.customer_name}</p>
-            <p><strong>ফোন:</strong> {order.customer_phone}</p>
+            <p><strong>ফোন:</strong> {order.customer_phone}
+              <Button variant="outline" size="sm" className="ml-2" onClick={checkCourier} disabled={courierLoading}>
+                {courierLoading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Truck className="h-3 w-3 mr-1" />}
+                কুরিয়ার চেক
+              </Button>
+            </p>
             <p><strong>ইমেইল:</strong> {order.customer_email || "—"}</p>
             <p><strong>ঠিকানা:</strong> {(address as any)?.address || (address as any)?.city || "—"}</p>
           </CardContent>
@@ -110,6 +135,32 @@ export default function OrderDetail() {
           </CardContent>
         </Card>
       </div>
+
+      {courierData && (
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2"><Truck className="h-5 w-5" /> কুরিয়ার স্ট্যাটাস</CardTitle></CardHeader>
+          <CardContent>
+            {courierData.courier_data ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {Object.entries(courierData.courier_data).map(([key, value]: [string, any]) => (
+                  <div key={key} className="flex items-center gap-2 p-2 rounded-md border text-sm">
+                    {value === true || value === "yes" ? (
+                      <CheckCircle className="h-4 w-4 text-green-600 shrink-0" />
+                    ) : (
+                      <XCircle className="h-4 w-4 text-red-400 shrink-0" />
+                    )}
+                    <span className="capitalize">{key.replace(/_/g, ' ')}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {courierData.message || courierData.error || "কোনো ডেটা পাওয়া যায়নি।"}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader><CardTitle>অর্ডারড আইটেমস</CardTitle></CardHeader>
