@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Truck, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { ArrowLeft, Truck, Loader2, CheckCircle, XCircle, ClipboardPaste } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 const statusFlow = ["pending", "confirmed", "processing", "shipped", "delivered"];
 const statusLabels: Record<string, string> = {
@@ -23,6 +24,7 @@ export default function OrderDetail() {
   const qc = useQueryClient();
   const [courierData, setCourierData] = useState<any>(null);
   const [courierLoading, setCourierLoading] = useState(false);
+  const [courierPhone, setCourierPhone] = useState("");
 
   const { data: order } = useQuery({
     queryKey: ["admin-order", id],
@@ -52,13 +54,14 @@ export default function OrderDetail() {
     },
   });
 
-  const checkCourier = async () => {
-    if (!order?.customer_phone) return;
+  const checkCourier = async (phone?: string) => {
+    const phoneToCheck = phone || courierPhone || order?.customer_phone;
+    if (!phoneToCheck) return;
     setCourierLoading(true);
     setCourierData(null);
     try {
       const { data, error } = await supabase.functions.invoke('courier-check', {
-        body: { phone: order.customer_phone },
+        body: { phone: phoneToCheck },
       });
       if (error) throw error;
       setCourierData(data);
@@ -66,6 +69,18 @@ export default function OrderDetail() {
       toast({ title: "কুরিয়ার চেক ব্যর্থ", description: err.message, variant: "destructive" });
     } finally {
       setCourierLoading(false);
+    }
+  };
+
+  const handlePaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setCourierPhone(text.trim());
+        toast({ title: "পেস্ট হয়েছে", description: text.trim() });
+      }
+    } catch {
+      toast({ title: "পেস্ট করতে পারেনি", variant: "destructive" });
     }
   };
 
@@ -114,7 +129,7 @@ export default function OrderDetail() {
           <CardContent className="space-y-1 text-sm">
             <p><strong>নাম:</strong> {order.customer_name}</p>
             <p><strong>ফোন:</strong> {order.customer_phone}
-              <Button variant="outline" size="sm" className="ml-2" onClick={checkCourier} disabled={courierLoading}>
+              <Button variant="outline" size="sm" className="ml-2" onClick={() => checkCourier(order.customer_phone)} disabled={courierLoading}>
                 {courierLoading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Truck className="h-3 w-3 mr-1" />}
                 কুরিয়ার চেক
               </Button>
@@ -135,6 +150,36 @@ export default function OrderDetail() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Courier Check with Paste */}
+      <Card>
+        <CardHeader><CardTitle className="text-base flex items-center gap-2"><Truck className="h-4 w-4" /> কুরিয়ার স্ট্যাটাস চেক</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Input
+                placeholder="ফোন নাম্বার লিখুন বা পেস্ট করুন..."
+                value={courierPhone}
+                onChange={(e) => setCourierPhone(e.target.value)}
+                className="pr-10"
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 top-1 h-8 w-8"
+                onClick={handlePaste}
+                title="ক্লিপবোর্ড থেকে পেস্ট করুন"
+              >
+                <ClipboardPaste className="h-4 w-4" />
+              </Button>
+            </div>
+            <Button onClick={() => checkCourier()} disabled={courierLoading || !courierPhone}>
+              {courierLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Truck className="h-4 w-4 mr-1" />}
+              চেক করুন
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       {courierData && (
         <Card>
