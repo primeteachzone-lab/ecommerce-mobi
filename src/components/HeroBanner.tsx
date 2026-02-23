@@ -14,8 +14,8 @@ const HeroBanner = () => {
         muted
         playsInline
         poster={heroBg}
-        className="absolute inset-0 h-full w-full object-cover"
-      >
+        className="absolute inset-0 h-full w-full object-cover">
+
         <source src={heroVideo} type="video/mp4" />
       </video>
 
@@ -33,21 +33,21 @@ const HeroBanner = () => {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-2xl"
-        >
+          className="max-w-2xl">
+
           {/* Badge with shimmer */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.5 }}
-            className="mb-8 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-5 py-2 text-sm font-semibold text-accent backdrop-blur-md overflow-hidden relative"
-          >
+            className="mb-8 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-5 py-2 text-sm font-semibold text-accent backdrop-blur-md overflow-hidden relative">
+
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-accent/15 to-transparent animate-shimmer bg-[length:200%_100%]" />
             <Sparkles className="h-3.5 w-3.5 relative z-10" />
             <span className="relative z-10">প্রিমিয়াম কালেকশন ২০২৬</span>
           </motion.div>
 
-          <h1 className="font-display text-6xl font-extrabold leading-[1.02] text-primary-foreground md:text-8xl lg:text-9xl">
+          <h1 className="font-display text-6xl font-extrabold leading-[1.02] text-primary-foreground md:text-8xl lg:text-7xl text-left">
             টেকনোলজির
             <br />
             <span className="bg-gradient-to-r from-accent via-amber-300 to-accent bg-[length:200%_auto] bg-clip-text text-transparent animate-gradient-x">
@@ -65,8 +65,8 @@ const HeroBanner = () => {
             <Button
               size="lg"
               className="rounded-full bg-accent px-8 text-base font-bold text-accent-foreground shadow-gold transition-all duration-300 hover:bg-accent/90 hover:shadow-gold-lg hover:scale-[1.02]"
-              onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}
-            >
+              onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>
+
               এক্সপ্লোর করুন
               <ArrowDown className="ml-2 h-4 w-4 animate-float" />
             </Button>
@@ -74,8 +74,8 @@ const HeroBanner = () => {
               size="lg"
               variant="outline"
               className="rounded-full border-primary-foreground/15 bg-primary-foreground/5 px-8 text-base font-medium text-primary-foreground backdrop-blur-md transition-all duration-300 hover:bg-primary-foreground/10 hover:border-primary-foreground/25"
-              onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
-            >
+              onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}>
+
               যোগাযোগ করুন
             </Button>
           </div>
@@ -85,21 +85,21 @@ const HeroBanner = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.8, duration: 0.6 }}
-            className="mt-16 grid grid-cols-3 gap-6 border-t border-primary-foreground/10 pt-8 md:grid-cols-6 md:gap-8"
-          >
+            className="mt-16 grid grid-cols-3 gap-6 border-t border-primary-foreground/10 pt-8 md:grid-cols-6 md:gap-8">
+
             {[
-              { value: "৫০০+", label: "সন্তুষ্ট গ্রাহক" },
-              { value: "১০০%", label: "অরিজিনাল" },
-              { value: "২৪/৭", label: "সাপোর্ট" },
-              { value: "১০,০০০+", label: "প্রোডাক্ট সোল্ড" },
-              { value: "৩ বছর", label: "ওয়ারেন্টি" },
-              { value: "৫০+", label: "ব্র্যান্ড" },
-            ].map((stat) => (
-              <div key={stat.label}>
+            { value: "৫০০+", label: "সন্তুষ্ট গ্রাহক" },
+            { value: "১০০%", label: "অরিজিনাল" },
+            { value: "২৪/৭", label: "সাপোর্ট" },
+            { value: "১০,০০০+", label: "প্রোডাক্ট সোল্ড" },
+            { value: "৩ বছর", label: "ওয়ারেন্টি" },
+            { value: "৫০+", label: "ব্র্যান্ড" }].
+            map((stat) =>
+            <div key={stat.label}>
                 <p className="font-display text-2xl font-extrabold text-accent md:text-3xl">{stat.value}</p>
                 <p className="mt-1 text-[11px] font-medium tracking-wide text-primary-foreground/45">{stat.label}</p>
               </div>
-            ))}
+            )}
           </motion.div>
         </motion.div>
       </div>
@@ -109,18 +109,18 @@ const HeroBanner = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.2 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2"
-      >
+        className="absolute bottom-10 left-1/2 -translate-x-1/2">
+
         <div className="flex h-9 w-5 items-start justify-center rounded-full border-2 border-primary-foreground/15 p-1">
           <motion.div
             animate={{ y: [0, 10, 0] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-            className="h-1.5 w-1.5 rounded-full bg-accent"
-          />
+            className="h-1.5 w-1.5 rounded-full bg-accent" />
+
         </div>
       </motion.div>
-    </section>
-  );
+    </section>);
+
 };
 
 export default HeroBanner;
