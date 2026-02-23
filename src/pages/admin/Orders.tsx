@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useNavigate } from "react-router-dom";
 import {
   Search, Eye, Truck, Loader2, Phone, MessageCircle, CheckCircle, ShoppingCart, Clock, PackageCheck, Ban, Package,
-  ChevronDown, ChevronUp
+  ChevronDown, ChevronUp, Zap, RefreshCw
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import OrderConfirmModal from "@/components/admin/OrderConfirmModal";
@@ -56,6 +56,8 @@ export default function AdminOrders() {
   const [expandedCourier, setExpandedCourier] = useState<string | null>(null);
   const [courierResults, setCourierResults] = useState<Record<string, any>>({});
   const [courierLoading, setCourierLoading] = useState<string | null>(null);
+  const [steadfastLoading, setSteadfastLoading] = useState<string | null>(null);
+  const [syncingAll, setSyncingAll] = useState(false);
   const pageSize = 20;
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -91,7 +93,92 @@ export default function AdminOrders() {
     return { total: s.total_parcel, success: s.success_parcel, cancel: s.cancelled_parcel };
   };
 
-  // Fetch all orders for stats (no pagination)
+  const sendToSteadfast = async (order: any) => {
+    setSteadfastLoading(order.id);
+    try {
+      const shippingData = typeof order.shipping_address === "object" ? order.shipping_address : {};
+      const address = shippingData?.address || shippingData?.city || shippingData?.area || "";
+
+      const { data: apiResult, error: apiError } = await supabase.functions.invoke("steadfast-courier", {
+        body: {
+          action: "create_order",
+          invoice: order.order_number,
+          recipient_name: order.customer_name,
+          recipient_phone: order.customer_phone,
+          recipient_address: address,
+          cod_amount: Number(order.total_amount),
+          note: order.notes || "",
+        },
+      });
+      if (apiError) throw apiError;
+      if (apiResult?.status !== 200 && !apiResult?.consignment) {
+        throw new Error(apiResult?.message || JSON.stringify(apiResult?.errors) || "Steadfast API ত্রুটি");
+      }
+
+      const consignment = apiResult.consignment || {};
+      const updatedAddress = {
+        ...shippingData,
+        courier_company: "Steadfast",
+        tracking_number: consignment.tracking_code || "",
+        consignment_id: consignment.consignment_id || "",
+        courier_status: consignment.status || "pending",
+        booked_at: new Date().toISOString(),
+      };
+
+      await supabase.from("orders").update({ shipping_address: updatedAddress, order_status: "shipped" as any }).eq("id", order.id);
+      await supabase.from("order_history" as any).insert({
+        order_id: order.id, action: "courier_booked",
+        details: `Steadfast-এ পাঠানো। ট্র্যাকিং: ${consignment.tracking_code}`, staff_name: "Admin"
+      });
+
+      toast({ title: "✅ Steadfast-এ পাঠানো হয়েছে!", description: `ট্র্যাকিং: ${consignment.tracking_code}` });
+      qc.invalidateQueries({ queryKey: ["admin-orders"] });
+      qc.invalidateQueries({ queryKey: ["admin-orders-stats"] });
+    } catch (e: any) {
+      toast({ title: "Steadfast ব্যর্থ", description: e.message, variant: "destructive" });
+    } finally {
+      setSteadfastLoading(null);
+    }
+  };
+
+  const syncAllShipped = async () => {
+    setSyncingAll(true);
+    try {
+      const shipped = data?.orders.filter((o: any) => o.order_status === "shipped" && (o.shipping_address as any)?.tracking_number) || [];
+      if (!shipped.length) { toast({ title: "সিঙ্ক করার মতো শিপড অর্ডার নেই" }); return; }
+
+      let updated = 0;
+      for (const order of shipped) {
+        const sd = order.shipping_address as any;
+        const { data: result } = await supabase.functions.invoke("steadfast-courier", {
+          body: { action: "status_by_tracking", tracking_code: sd?.tracking_number },
+        });
+        const deliveryStatus = result?.delivery_status;
+        let newStatus: string | null = null;
+        if (deliveryStatus === "delivered") newStatus = "delivered";
+        else if (deliveryStatus === "cancelled" || deliveryStatus === "cancelled_delivery") newStatus = "cancelled";
+
+        if (newStatus && newStatus !== order.order_status) {
+          await supabase.from("orders").update({
+            order_status: newStatus as any,
+            shipping_address: { ...(sd || {}), courier_status: deliveryStatus }
+          }).eq("id", order.id);
+          await supabase.from("order_history" as any).insert({
+            order_id: order.id, action: "auto_status_sync",
+            details: `Steadfast স্ট্যাটাস: ${deliveryStatus} → ${newStatus}`, staff_name: "System"
+          });
+          updated++;
+        }
+      }
+      toast({ title: `✅ সিঙ্ক সম্পন্ন`, description: `${updated}টি অর্ডার আপডেট হয়েছে` });
+      qc.invalidateQueries({ queryKey: ["admin-orders"] });
+      qc.invalidateQueries({ queryKey: ["admin-orders-stats"] });
+    } catch (e: any) {
+      toast({ title: "সিঙ্ক ব্যর্থ", description: e.message, variant: "destructive" });
+    } finally {
+      setSyncingAll(false);
+    }
+  };
   const { data: allOrders } = useQuery({
     queryKey: ["admin-orders-stats"],
     queryFn: async () => {
@@ -156,7 +243,11 @@ export default function AdminOrders() {
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <ShoppingCart className="h-6 w-6" /> অর্ডার ম্যানেজমেন্ট
         </h1>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-2 flex-wrap items-center">
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={syncAllShipped} disabled={syncingAll}>
+            {syncingAll ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+            স্ট্যাটাস সিঙ্ক
+          </Button>
           <Badge variant="outline" className="text-sm px-3 py-1 gap-1.5">
             <Clock className="h-3.5 w-3.5" /> আজ: {todayCount}টি
           </Badge>
@@ -258,6 +349,11 @@ export default function AdminOrders() {
                             <Badge className={statusColors[order.order_status] || ""} variant="outline">
                               {statusLabels[order.order_status] || order.order_status}
                             </Badge>
+                            {(order.shipping_address as any)?.tracking_number && (
+                              <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
+                                🚚 {(order.shipping_address as any).tracking_number}
+                              </p>
+                            )}
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-1">
@@ -275,6 +371,13 @@ export default function AdminOrders() {
                                 <Button variant="ghost" size="icon" className="h-7 w-7 text-primary"
                                   onClick={() => setConfirmOrder(order)} title="কুইক কনফার্ম">
                                   <CheckCircle className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
+                              {order.order_status === "confirmed" && (
+                                <Button variant="ghost" size="icon" className="h-7 w-7 text-orange-500"
+                                  onClick={() => sendToSteadfast(order)} title="Steadfast-এ পাঠান"
+                                  disabled={steadfastLoading === order.id}>
+                                  {steadfastLoading === order.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Zap className="h-3.5 w-3.5" />}
                                 </Button>
                               )}
                               <Button variant="ghost" size="icon" className="h-7 w-7"
