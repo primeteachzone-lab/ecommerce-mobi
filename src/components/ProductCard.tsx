@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { type Product, formatPrice, getStockLabel } from "@/data/products";
 import { motion } from "framer-motion";
+import { Eye } from "lucide-react";
 
 interface Props {
   product: Product;
@@ -13,38 +14,65 @@ const ProductCard = ({ product, onDetails, index }: Props) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ delay: index * 0.08 }}
-      className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all hover:shadow-lg"
+      transition={{ delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -6 }}
+      className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-premium transition-all duration-300 hover:shadow-premium-lg"
     >
-      <div className="relative aspect-square overflow-hidden bg-secondary">
+      {/* Image */}
+      <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-secondary to-secondary/50">
         <img
           src={product.images[0]}
           alt={product.name}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
           loading="lazy"
         />
+        {/* Hover overlay */}
+        <div className="absolute inset-0 flex items-center justify-center bg-primary/0 transition-all duration-300 group-hover:bg-primary/30">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileHover={{ opacity: 1, scale: 1 }}
+            className="hidden rounded-full bg-background/90 px-5 py-2 text-sm font-semibold text-foreground opacity-0 shadow-lg backdrop-blur-sm transition-opacity group-hover:block group-hover:opacity-100"
+          >
+            <Eye className="mr-1.5 inline-block h-4 w-4" /> ডিটেলস
+          </motion.div>
+        </div>
+
+        {/* Badges */}
         {product.originalPrice && (
-          <span className="absolute left-3 top-3 rounded-full bg-destructive px-2.5 py-1 text-xs font-semibold text-destructive-foreground">
+          <span className="absolute left-3 top-3 rounded-full bg-destructive px-3 py-1 text-xs font-bold text-destructive-foreground shadow-md">
             সেল
           </span>
         )}
+        <div className={`absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-bold shadow-sm backdrop-blur-sm ${
+          product.stock === 0
+            ? "bg-destructive/90 text-destructive-foreground"
+            : product.stock <= 5
+              ? "bg-amber-500/90 text-white"
+              : "bg-success/90 text-success-foreground"
+        }`}>
+          {stock.text}
+        </div>
       </div>
-      <div className="p-4 md:p-5">
-        <p className={`text-xs font-medium ${stock.color}`}>{stock.text}</p>
-        <h3 className="mt-1 text-lg font-semibold text-card-foreground">{product.name}</h3>
-        <p className="mt-1 text-sm text-muted-foreground">{product.shortDescription}</p>
-        <div className="mt-3 flex items-center gap-2">
-          <span className="text-xl font-bold text-foreground">{formatPrice(product.price)}</span>
+
+      {/* Content */}
+      <div className="p-5 md:p-6">
+        <h3 className="font-display text-lg font-bold text-card-foreground">{product.name}</h3>
+        <p className="mt-1.5 font-bengali text-sm leading-relaxed text-muted-foreground">{product.shortDescription}</p>
+
+        <div className="mt-4 flex items-baseline gap-2.5">
+          <span className="font-display text-2xl font-extrabold text-foreground">{formatPrice(product.price)}</span>
           {product.originalPrice && (
             <span className="text-sm text-muted-foreground line-through">{formatPrice(product.originalPrice)}</span>
           )}
         </div>
+
         <Button
           onClick={() => onDetails(product)}
-          className="mt-4 w-full bg-primary text-primary-foreground hover:bg-primary/90"
+          className="mt-5 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-md"
+          size="lg"
           disabled={product.stock === 0}
         >
           ডিটেলস দেখুন

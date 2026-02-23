@@ -14,7 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "sans-serif"],
+        sans: ["'Noto Sans Bengali'", "'Plus Jakarta Sans'", "sans-serif"],
+        display: ["'Plus Jakarta Sans'", "'Noto Sans Bengali'", "sans-serif"],
+        bengali: ["'Noto Sans Bengali'", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -78,6 +80,12 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      boxShadow: {
+        'premium': '0 4px 30px -4px hsl(var(--primary) / 0.08)',
+        'premium-lg': '0 10px 50px -12px hsl(var(--primary) / 0.12)',
+        'gold': '0 4px 20px -4px hsl(var(--gold) / 0.3)',
+        'gold-lg': '0 8px 40px -8px hsl(var(--gold) / 0.4)',
+      },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },
@@ -88,14 +96,29 @@ export default {
           to: { height: "0" },
         },
         "fade-in-up": {
-          from: { opacity: "0", transform: "translateY(20px)" },
+          from: { opacity: "0", transform: "translateY(24px)" },
           to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "shimmer": {
+          from: { backgroundPosition: "-200% 0" },
+          to: { backgroundPosition: "200% 0" },
+        },
+        "float": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-8px)" },
+        },
+        "pulse-glow": {
+          "0%, 100%": { boxShadow: "0 0 0 0 hsl(var(--success) / 0.4)" },
+          "50%": { boxShadow: "0 0 20px 8px hsl(var(--success) / 0.15)" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "fade-in-up": "fade-in-up 0.6s ease-out forwards",
+        "fade-in-up": "fade-in-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards",
+        "shimmer": "shimmer 2s linear infinite",
+        "float": "float 3s ease-in-out infinite",
+        "pulse-glow": "pulse-glow 2s ease-in-out infinite",
       },
     },
   },
