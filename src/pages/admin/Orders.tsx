@@ -4,11 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useNavigate } from "react-router-dom";
-import { Search, Eye, ClipboardPaste } from "lucide-react";
+import { Search, Eye, ClipboardPaste, Truck, Loader2, CheckCircle, XCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const statusLabels: Record<string, string> = {
@@ -33,6 +33,9 @@ export default function AdminOrders() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(0);
+  const [courierPhone, setCourierPhone] = useState("");
+  const [courierData, setCourierData] = useState<any>(null);
+  const [courierLoading, setCourierLoading] = useState(false);
   const pageSize = 20;
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -41,12 +44,28 @@ export default function AdminOrders() {
     try {
       const text = await navigator.clipboard.readText();
       if (text) {
-        setSearch(text.trim());
-        setPage(0);
+        setCourierPhone(text.trim());
         toast({ title: "পেস্ট হয়েছে", description: text.trim() });
       }
     } catch {
       toast({ title: "পেস্ট করতে পারেনি", variant: "destructive" });
+    }
+  };
+
+  const checkCourier = async () => {
+    if (!courierPhone) return;
+    setCourierLoading(true);
+    setCourierData(null);
+    try {
+      const { data, error } = await supabase.functions.invoke('courier-check', {
+        body: { phone: courierPhone },
+      });
+      if (error) throw error;
+      setCourierData(data);
+    } catch (err: any) {
+      toast({ title: "কুরিয়ার চেক ব্যর্থ", description: err.message, variant: "destructive" });
+    } finally {
+      setCourierLoading(false);
     }
   };
 
@@ -73,16 +92,19 @@ export default function AdminOrders() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">অর্ডার ম্যানেজমেন্ট</h1>
 
+      {/* Courier Check Section */}
       <Card>
         <CardHeader>
-          <div className="flex flex-col sm:flex-row gap-3">
+          <CardTitle className="text-base flex items-center gap-2"><Truck className="h-4 w-4" /> কুরিয়ার স্ট্যাটাস চেক</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="অর্ডার ID, নাম বা ফোন দিয়ে সার্চ..."
-                value={search}
-                onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-                className="pl-9 pr-10"
+                placeholder="ফোন নাম্বার লিখুন বা পেস্ট করুন..."
+                value={courierPhone}
+                onChange={(e) => setCourierPhone(e.target.value)}
+                className="pr-10"
               />
               <Button
                 variant="ghost"
@@ -93,6 +115,50 @@ export default function AdminOrders() {
               >
                 <ClipboardPaste className="h-4 w-4" />
               </Button>
+            </div>
+            <Button onClick={checkCourier} disabled={courierLoading || !courierPhone}>
+              {courierLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Truck className="h-4 w-4 mr-1" />}
+              চেক করুন
+            </Button>
+          </div>
+
+          {courierData && (
+            <div className="pt-2">
+              {courierData.courier_data ? (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {Object.entries(courierData.courier_data).map(([key, value]: [string, any]) => (
+                    <div key={key} className="flex items-center gap-2 p-2 rounded-md border text-sm">
+                      {value === true || value === "yes" ? (
+                        <CheckCircle className="h-4 w-4 text-green-600 shrink-0" />
+                      ) : (
+                        <XCircle className="h-4 w-4 text-red-400 shrink-0" />
+                      )}
+                      <span className="capitalize text-xs">{key.replace(/_/g, ' ')}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {courierData.message || courierData.error || "কোনো ডেটা পাওয়া যায়নি।"}
+                </p>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Orders Table */}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="অর্ডার ID, নাম বা ফোন দিয়ে সার্চ..."
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+                className="pl-9"
+              />
             </div>
             <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(0); }}>
               <SelectTrigger className="w-40">
