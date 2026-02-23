@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -8,10 +8,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useNavigate } from "react-router-dom";
 import {
-  Search, Eye, Truck, Loader2, Phone, MessageCircle, CheckCircle, ShoppingCart, Clock, PackageCheck, Ban, Package
+  Search, Eye, Truck, Loader2, Phone, MessageCircle, CheckCircle, ShoppingCart, Clock, PackageCheck, Ban, Package,
+  ChevronDown, ChevronUp
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import OrderConfirmModal from "@/components/admin/OrderConfirmModal";
+import CourierResultCards from "@/components/admin/CourierResultCards";
 
 const statusLabels: Record<string, string> = {
   pending: "পেন্ডিং", confirmed: "কনফার্মড", processing: "প্রসেসিং",
@@ -51,10 +53,43 @@ export default function AdminOrders() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(0);
   const [confirmOrder, setConfirmOrder] = useState<any>(null);
+  const [expandedCourier, setExpandedCourier] = useState<string | null>(null);
+  const [courierResults, setCourierResults] = useState<Record<string, any>>({});
+  const [courierLoading, setCourierLoading] = useState<string | null>(null);
   const pageSize = 20;
   const navigate = useNavigate();
   const { toast } = useToast();
   const qc = useQueryClient();
+
+  const checkCourierInline = async (orderId: string, phone: string) => {
+    if (expandedCourier === orderId && courierResults[phone]) {
+      setExpandedCourier(null);
+      return;
+    }
+    if (courierResults[phone]) {
+      setExpandedCourier(orderId);
+      return;
+    }
+    setCourierLoading(orderId);
+    setExpandedCourier(orderId);
+    try {
+      const { data, error } = await supabase.functions.invoke("courier-check", { body: { phone } });
+      if (error) throw error;
+      setCourierResults(prev => ({ ...prev, [phone]: data }));
+    } catch (e: any) {
+      toast({ title: "কুরিয়ার চেক ব্যর্থ", description: e.message, variant: "destructive" });
+      setExpandedCourier(null);
+    } finally {
+      setCourierLoading(null);
+    }
+  };
+
+  const getMiniStats = (phone: string) => {
+    const r = courierResults[phone];
+    if (!r?.courierData?.summary) return null;
+    const s = r.courierData.summary;
+    return { total: s.total_parcel, success: s.success_parcel, cancel: s.cancelled_parcel };
+  };
 
   // Fetch all orders for stats (no pagination)
   const { data: allOrders } = useQuery({
@@ -187,9 +222,11 @@ export default function AdminOrders() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data?.orders.map((order: any) => (
-                        <TableRow key={order.id}>
-                          {/* Color dot */}
+                  {data?.orders.map((order: any) => {
+                    const mini = getMiniStats(order.customer_phone);
+                    return (
+                      <Fragment key={order.id}>
+                        <TableRow>
                           <TableCell className="pr-0">
                             <div className={`w-2.5 h-2.5 rounded-full ${statusDotColors[order.order_status] || "bg-gray-400"}`} />
                           </TableCell>
@@ -199,7 +236,22 @@ export default function AdminOrders() {
                           </TableCell>
                           <TableCell className="font-medium">{order.customer_name}</TableCell>
                           <TableCell>
-                            <span className="text-sm">{order.customer_phone}</span>
+                            <div className="flex items-center gap-1">
+                              <span className="text-sm">{order.customer_phone}</span>
+                              <Button variant="ghost" size="icon" className="h-6 w-6"
+                                onClick={() => checkCourierInline(order.id, order.customer_phone)} title="কুরিয়ার চেক">
+                                {courierLoading === order.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  : expandedCourier === order.id ? <ChevronUp className="h-3.5 w-3.5" />
+                                  : <Truck className="h-3.5 w-3.5" />}
+                              </Button>
+                            </div>
+                            {mini && (
+                              <div className="flex gap-1.5 mt-0.5">
+                                <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded">📦 {mini.total}</span>
+                                <span className="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded">✓ {mini.success}</span>
+                                <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded">✗ {mini.cancel}</span>
+                              </div>
+                            )}
                           </TableCell>
                           <TableCell className="font-semibold">৳{Number(order.total_amount).toLocaleString()}</TableCell>
                           <TableCell>
@@ -232,7 +284,16 @@ export default function AdminOrders() {
                             </div>
                           </TableCell>
                         </TableRow>
-                  ))}
+                        {expandedCourier === order.id && courierResults[order.customer_phone] && (
+                          <TableRow>
+                            <TableCell colSpan={7} className="bg-muted/20 p-4">
+                              <CourierResultCards data={courierResults[order.customer_phone]} />
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </Fragment>
+                    );
+                  })}
                   {data?.orders.length === 0 && (
                     <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">কোনো অর্ডার নেই</TableCell></TableRow>
                   )}
