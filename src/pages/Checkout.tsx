@@ -80,10 +80,34 @@ const Checkout = () => {
       const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
       if (itemsError) throw itemsError;
 
-      // 3. Success
+      // 3. Success — pass full order data to success page
       clearCart();
       toast.success("অর্ডার সফলভাবে সম্পন্ন হয়েছে!");
-      navigate(`/order-success/${order.order_number}`);
+      navigate(`/order-success/${order.order_number}`, {
+        state: {
+          orderNumber: order.order_number,
+          customerName: form.name,
+          customerPhone: form.phone,
+          customerEmail: form.email,
+          shippingAddress: {
+            division: form.division,
+            district: form.district,
+            thana: form.thana,
+            address: form.address,
+          },
+          paymentMethod: payment === "cod" ? "ক্যাশ অন ডেলিভারি" : payment === "bkash" ? "bKash" : "Nagad",
+          items: items.map((i) => ({
+            name: i.product.name,
+            image: i.product.images[0],
+            quantity: i.quantity,
+            unitPrice: i.product.price,
+            totalPrice: i.product.price * i.quantity,
+          })),
+          subtotal,
+          deliveryCharge,
+          total,
+        },
+      });
     } catch (err: any) {
       console.error("Order error:", err);
       toast.error("অর্ডার করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
