@@ -69,7 +69,7 @@ const Header = () => {
               )}
             </AnimatePresence>
           </div>
-          <a href="#" className="rounded-lg px-4 py-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground">ব্লগ/টিপস</a>
+          <a href="/blog" className="rounded-lg px-4 py-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground">ব্লগ/টিপস</a>
           <a href="#contact" className="rounded-lg px-4 py-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground">যোগাযোগ</a>
         </nav>
 
@@ -116,7 +116,7 @@ const Header = () => {
                   <a key={c.id} href="#products" className="block rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary">{c.name}</a>
                 ))}
               </div>
-              <a href="#" className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary">ব্লগ/টিপস</a>
+              <a href="/blog" className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary">ব্লগ/টিপস</a>
               <a href="#contact" className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary">যোগাযোগ</a>
               <div className="mt-2 border-t pt-3">
                 <Button asChild className="w-full rounded-full bg-success text-success-foreground hover:bg-success/90">

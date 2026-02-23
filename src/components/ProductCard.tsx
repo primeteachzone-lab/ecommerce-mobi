@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { type Product, formatPrice, getStockLabel } from "@/data/products";
 import { motion } from "framer-motion";
-import { Eye } from "lucide-react";
+import { Eye, GitCompareArrows, Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useCompare } from "@/context/CompareContext";
+import { toast } from "sonner";
 
 interface Props {
   product: Product;
@@ -13,9 +15,22 @@ interface Props {
 const ProductCard = ({ product, onDetails, index }: Props) => {
   const stock = getStockLabel(product.stock);
   const navigate = useNavigate();
+  const { addToCompare, isInCompare, removeFromCompare } = useCompare();
+  const inCompare = isInCompare(product.id);
 
   const handleClick = () => {
     navigate(`/product/${product.id}`);
+  };
+
+  const handleCompareToggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (inCompare) {
+      removeFromCompare(product.id);
+      toast.info(`${product.name} তুলনা থেকে সরানো হয়েছে`);
+    } else {
+      addToCompare(product);
+      toast.success(`${product.name} তুলনায় যোগ হয়েছে`);
+    }
   };
 
   return (
@@ -58,6 +73,19 @@ const ProductCard = ({ product, onDetails, index }: Props) => {
         }`}>
           {stock.text}
         </div>
+
+        {/* Compare button */}
+        <button
+          onClick={handleCompareToggle}
+          className={`absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full shadow-md backdrop-blur-sm transition-all ${
+            inCompare
+              ? "bg-accent text-accent-foreground"
+              : "bg-background/80 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          }`}
+          title={inCompare ? "তুলনা থেকে সরান" : "তুলনায় যোগ করুন"}
+        >
+          {inCompare ? <Check className="h-4 w-4" /> : <GitCompareArrows className="h-4 w-4" />}
+        </button>
       </div>
 
       {/* Content */}
