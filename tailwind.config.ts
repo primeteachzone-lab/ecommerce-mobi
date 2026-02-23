@@ -81,10 +81,13 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       boxShadow: {
-        'premium': '0 4px 30px -4px hsl(var(--primary) / 0.08)',
-        'premium-lg': '0 10px 50px -12px hsl(var(--primary) / 0.12)',
-        'gold': '0 4px 20px -4px hsl(var(--gold) / 0.3)',
-        'gold-lg': '0 8px 40px -8px hsl(var(--gold) / 0.4)',
+        'premium': '0 1px 3px 0 hsl(var(--primary) / 0.04), 0 4px 24px -4px hsl(var(--primary) / 0.06)',
+        'premium-lg': '0 8px 40px -12px hsl(var(--primary) / 0.12), 0 1px 3px hsl(var(--primary) / 0.04)',
+        'premium-xl': '0 20px 60px -15px hsl(var(--primary) / 0.15), 0 4px 20px -4px hsl(var(--primary) / 0.06)',
+        'gold': '0 4px 20px -4px hsl(var(--gold) / 0.25)',
+        'gold-lg': '0 8px 40px -8px hsl(var(--gold) / 0.35)',
+        'inner-glow': 'inset 0 1px 0 0 hsl(0 0% 100% / 0.05)',
+        'card-hover': '0 12px 48px -8px hsl(var(--primary) / 0.1), 0 2px 8px hsl(var(--primary) / 0.04)',
       },
       keyframes: {
         "accordion-down": {
@@ -111,6 +114,10 @@ export default {
           "0%, 100%": { boxShadow: "0 0 0 0 hsl(var(--success) / 0.4)" },
           "50%": { boxShadow: "0 0 20px 8px hsl(var(--success) / 0.15)" },
         },
+        "gradient-x": {
+          "0%, 100%": { backgroundPosition: "0% 50%" },
+          "50%": { backgroundPosition: "100% 50%" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -119,6 +126,7 @@ export default {
         "shimmer": "shimmer 2s linear infinite",
         "float": "float 3s ease-in-out infinite",
         "pulse-glow": "pulse-glow 2s ease-in-out infinite",
+        "gradient-x": "gradient-x 3s ease infinite",
       },
     },
   },

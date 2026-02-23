@@ -15,12 +15,12 @@ const CategorySection = ({ onSelect, selected }: Props) => {
   return (
     <section className="py-20 md:py-28">
       <div className="container">
-        <div className="mx-auto mb-14 max-w-xl text-center">
+        <div className="mx-auto mb-16 max-w-xl text-center">
           <motion.span
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="inline-block rounded-full bg-accent/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-accent"
+            className="inline-block rounded-full bg-accent/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-accent"
           >
             ক্যাটাগরি
           </motion.span>
@@ -29,7 +29,7 @@ const CategorySection = ({ onSelect, selected }: Props) => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="mt-4 font-display text-3xl font-extrabold text-foreground md:text-5xl"
+            className="mt-5 font-display text-3xl font-extrabold text-foreground md:text-5xl"
           >
             আপনার পছন্দের গ্যাজেট খুঁজুন
           </motion.h2>
@@ -38,7 +38,7 @@ const CategorySection = ({ onSelect, selected }: Props) => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.15 }}
-            className="mt-3 text-base text-muted-foreground"
+            className="mt-4 text-base text-muted-foreground"
           >
             সব ধরনের প্রিমিয়াম গ্যাজেট এখানে পাবেন
           </motion.p>
@@ -55,29 +55,30 @@ const CategorySection = ({ onSelect, selected }: Props) => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -4 }}
+                whileHover={{ y: -6, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => onSelect(isActive ? null : cat.id)}
-                className={`group relative flex flex-col items-center gap-4 overflow-hidden rounded-2xl border-2 p-6 transition-all duration-300 md:p-10 ${
+                className={`group relative flex flex-col items-center gap-4 overflow-hidden rounded-2xl border-2 p-6 transition-all duration-400 md:p-10 ${
                   isActive
                     ? "border-accent bg-accent/5 shadow-gold"
-                    : "border-transparent bg-card shadow-premium hover:border-accent/20 hover:shadow-premium-lg"
+                    : "border-transparent bg-card shadow-premium hover:border-accent/20 hover:shadow-card-hover"
                 }`}
               >
                 {/* Decorative gradient */}
-                <div className={`absolute inset-0 bg-gradient-to-br transition-opacity duration-300 ${
+                <div className={`absolute inset-0 bg-gradient-to-br transition-opacity duration-500 ${
                   isActive ? "from-accent/10 to-transparent opacity-100" : "from-accent/5 to-transparent opacity-0 group-hover:opacity-100"
                 }`} />
 
-                <div className={`relative flex h-16 w-16 items-center justify-center rounded-2xl transition-all duration-300 ${
+                <div className={`relative flex h-16 w-16 items-center justify-center rounded-2xl transition-all duration-400 ${
                   isActive
                     ? "bg-accent text-accent-foreground shadow-gold"
-                    : "bg-secondary text-muted-foreground group-hover:bg-accent/10 group-hover:text-accent"
+                    : "bg-secondary text-muted-foreground group-hover:bg-accent/10 group-hover:text-accent group-hover:scale-110"
                 }`}>
                   <Icon className="h-7 w-7" />
                 </div>
                 <span className="relative font-bengali text-sm font-bold text-card-foreground md:text-base">{cat.name}</span>
-                <span className={`relative flex items-center gap-1 text-xs font-medium transition-colors ${
-                  isActive ? "text-accent" : "text-muted-foreground group-hover:text-accent"
+                <span className={`relative flex items-center gap-1 text-xs font-medium transition-all duration-300 ${
+                  isActive ? "text-accent" : "text-muted-foreground group-hover:text-accent group-hover:gap-2"
                 }`}>
                   {isActive ? "সব দেখুন" : "ব্রাউজ করুন"}
                   <ArrowRight className="h-3 w-3" />

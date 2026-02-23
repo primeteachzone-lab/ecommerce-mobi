@@ -8,11 +8,11 @@ import { Badge } from "@/components/ui/badge";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 const statusColors: Record<string, string> = {
-  pending: "bg-yellow-100 text-yellow-800",
+  pending: "bg-amber-100 text-amber-800",
   confirmed: "bg-blue-100 text-blue-800",
   processing: "bg-purple-100 text-purple-800",
   shipped: "bg-indigo-100 text-indigo-800",
-  delivered: "bg-green-100 text-green-800",
+  delivered: "bg-emerald-100 text-emerald-800",
   cancelled: "bg-red-100 text-red-800",
 };
 
@@ -66,20 +66,19 @@ export default function Dashboard() {
     },
   });
 
-  // Mock chart data (will be real when orders exist)
   const chartData = Array.from({ length: 30 }, (_, i) => ({
     day: `${30 - i}`,
     sales: Math.floor(Math.random() * 50000) + 5000,
   })).reverse();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">ড্যাশবোর্ড</h1>
-        <p className="text-muted-foreground">স্বাগতম! আপনার স্টোরের ওভারভিউ</p>
+        <h1 className="font-display text-2xl font-extrabold text-foreground md:text-3xl">ড্যাশবোর্ড</h1>
+        <p className="mt-1 text-sm text-muted-foreground">স্বাগতম! আপনার স্টোরের ওভারভিউ</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <StatsCard title="আজকের অর্ডার" value={stats?.todayOrders ?? 0} icon={ShoppingCart} />
         <StatsCard
           title="সাপ্তাহিক সেলস"
@@ -95,19 +94,27 @@ export default function Dashboard() {
         />
       </div>
 
-      <Card>
+      <Card className="border-border/40 shadow-premium">
         <CardHeader>
-          <CardTitle>সেলস গ্রাফ (গত ৩০ দিন)</CardTitle>
+          <CardTitle className="font-display text-lg font-bold">সেলস গ্রাফ (গত ৩০ দিন)</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="h-64">
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="day" fontSize={12} />
-                <YAxis fontSize={12} />
-                <Tooltip />
-                <Bar dataKey="sales" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="day" fontSize={11} stroke="hsl(var(--muted-foreground))" />
+                <YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" />
+                <Tooltip
+                  contentStyle={{
+                    background: "hsl(var(--card))",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: "12px",
+                    boxShadow: "0 8px 30px -8px hsl(var(--primary) / 0.1)",
+                    fontSize: "13px",
+                  }}
+                />
+                <Bar dataKey="sales" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -115,29 +122,29 @@ export default function Dashboard() {
       </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
+        <Card className="border-border/40 shadow-premium">
           <CardHeader>
-            <CardTitle>সাম্প্রতিক অর্ডার</CardTitle>
+            <CardTitle className="font-display text-lg font-bold">সাম্প্রতিক অর্ডার</CardTitle>
           </CardHeader>
           <CardContent>
             {recentOrders && recentOrders.length > 0 ? (
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>অর্ডার</TableHead>
-                    <TableHead>কাস্টমার</TableHead>
-                    <TableHead>টোটাল</TableHead>
-                    <TableHead>স্ট্যাটাস</TableHead>
+                  <TableRow className="border-border/30">
+                    <TableHead className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">অর্ডার</TableHead>
+                    <TableHead className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">কাস্টমার</TableHead>
+                    <TableHead className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">টোটাল</TableHead>
+                    <TableHead className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">স্ট্যাটাস</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {recentOrders.map((order: any) => (
-                    <TableRow key={order.id}>
-                      <TableCell className="font-mono text-xs">{order.order_number}</TableCell>
-                      <TableCell>{order.customer_name}</TableCell>
-                      <TableCell>৳{Number(order.total_amount).toLocaleString()}</TableCell>
+                    <TableRow key={order.id} className="border-border/20 hover:bg-secondary/50">
+                      <TableCell className="font-mono text-xs font-medium">{order.order_number}</TableCell>
+                      <TableCell className="text-sm">{order.customer_name}</TableCell>
+                      <TableCell className="font-display text-sm font-semibold">৳{Number(order.total_amount).toLocaleString()}</TableCell>
                       <TableCell>
-                        <Badge className={statusColors[order.order_status] || ""} variant="outline">
+                        <Badge className={`${statusColors[order.order_status] || ""} rounded-lg text-[10px] font-bold`} variant="outline">
                           {order.order_status}
                         </Badge>
                       </TableCell>
@@ -146,39 +153,45 @@ export default function Dashboard() {
                 </TableBody>
               </Table>
             ) : (
-              <p className="text-muted-foreground text-sm py-8 text-center">কোনো অর্ডার নেই</p>
+              <div className="flex flex-col items-center justify-center py-12">
+                <ShoppingCart className="h-10 w-10 text-muted-foreground/20 mb-3" />
+                <p className="text-muted-foreground text-sm">কোনো অর্ডার নেই</p>
+              </div>
             )}
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-border/40 shadow-premium">
           <CardHeader>
-            <CardTitle>লো স্টক অ্যালার্ট</CardTitle>
+            <CardTitle className="font-display text-lg font-bold">লো স্টক অ্যালার্ট</CardTitle>
           </CardHeader>
           <CardContent>
             {lowStockProducts && lowStockProducts.length > 0 ? (
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>প্রোডাক্ট</TableHead>
-                    <TableHead>SKU</TableHead>
-                    <TableHead>স্টক</TableHead>
+                  <TableRow className="border-border/30">
+                    <TableHead className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">প্রোডাক্ট</TableHead>
+                    <TableHead className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">SKU</TableHead>
+                    <TableHead className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">স্টক</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {lowStockProducts.map((p: any) => (
-                    <TableRow key={p.id}>
-                      <TableCell>{p.name}</TableCell>
+                    <TableRow key={p.id} className="border-border/20 hover:bg-secondary/50">
+                      <TableCell className="text-sm font-medium">{p.name}</TableCell>
                       <TableCell className="font-mono text-xs">{p.sku}</TableCell>
                       <TableCell>
-                        <Badge variant="destructive">{p.stock_quantity}</Badge>
+                        <Badge variant="destructive" className="rounded-lg text-[10px] font-bold">{p.stock_quantity}</Badge>
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             ) : (
-              <p className="text-muted-foreground text-sm py-8 text-center">সব প্রোডাক্ট পর্যাপ্ত স্টকে আছে</p>
+              <div className="flex flex-col items-center justify-center py-12">
+                <Package className="h-10 w-10 text-muted-foreground/20 mb-3" />
+                <p className="text-muted-foreground text-sm">সব প্রোডাক্ট পর্যাপ্ত স্টকে আছে</p>
+              </div>
             )}
           </CardContent>
         </Card>
