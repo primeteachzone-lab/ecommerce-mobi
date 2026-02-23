@@ -2,3 +2,6 @@ project_id = "aruectkoxvkivkbjymkb"
 
 [functions.courier-check]
 verify_jwt = false
+
+[functions.steadfast-courier]
+verify_jwt = false
