@@ -6,10 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useNavigate } from "react-router-dom";
 import {
   Search, Eye, Truck, Loader2, Phone, MessageCircle, CheckCircle, ShoppingCart, Clock, PackageCheck, Ban, Package,
-  ChevronDown, ChevronUp, Zap, RefreshCw, FileSearch
+  ChevronDown, ChevronUp, Zap, RefreshCw, FileSearch, Download, Rocket
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import OrderConfirmModal from "@/components/admin/OrderConfirmModal";
@@ -61,6 +62,8 @@ export default function AdminOrders() {
   const [courierLoading, setCourierLoading] = useState<string | null>(null);
   const [steadfastLoading, setSteadfastLoading] = useState<string | null>(null);
   const [syncingAll, setSyncingAll] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkLoading, setBulkLoading] = useState(false);
   const pageSize = 20;
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -185,6 +188,70 @@ export default function AdminOrders() {
       setSyncingAll(false);
     }
   };
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+
+  const bulkSendToSteadfast = async () => {
+    if (!selectedOrders.length) return;
+    setBulkLoading(true);
+    try {
+      const bulkData = selectedOrders.map((o: any) => {
+        const sd = typeof o.shipping_address === "object" ? o.shipping_address : {};
+        return {
+          invoice: o.order_number,
+          recipient_name: o.customer_name,
+          recipient_phone: o.customer_phone,
+          recipient_address: sd?.address || sd?.city || sd?.area || "",
+          cod_amount: Number(o.total_amount),
+          note: o.notes || "",
+        };
+      });
+      const { data: result, error } = await supabase.functions.invoke("steadfast-courier", {
+        body: { action: "bulk_create", orders: bulkData },
+      });
+      if (error) throw error;
+
+      // Update each order status
+      for (const order of selectedOrders) {
+        await supabase.from("orders").update({ order_status: "processing" as any }).eq("id", order.id);
+        await supabase.from("order_history" as any).insert({
+          order_id: order.id, action: "bulk_courier_booked",
+          details: `বাল্ক শিপিং দিয়ে Steadfast-এ পাঠানো`, staff_name: "Admin"
+        });
+      }
+
+      toast({ title: "✅ বাল্ক শিপিং সফল!", description: `${selectedOrders.length}টি অর্ডার পাঠানো হয়েছে` });
+      setSelectedIds(new Set());
+      qc.invalidateQueries({ queryKey: ["admin-orders"] });
+      qc.invalidateQueries({ queryKey: ["admin-orders-stats"] });
+    } catch (e: any) {
+      toast({ title: "বাল্ক শিপিং ব্যর্থ", description: e.message, variant: "destructive" });
+    } finally {
+      setBulkLoading(false);
+    }
+  };
+
+  const exportCSV = () => {
+    const orders = data?.orders;
+    if (!orders?.length) return;
+    const header = "অর্ডার,কাস্টমার,ফোন,টোটাল,স্ট্যাটাস,তারিখ\n";
+    const rows = orders.map((o: any) =>
+      `${o.order_number},${o.customer_name},${o.customer_phone},${o.total_amount},${o.order_status},${new Date(o.created_at).toLocaleDateString("bn-BD")}`
+    ).join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "orders.csv"; a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const { data: allOrders } = useQuery({
     queryKey: ["admin-orders-stats"],
     queryFn: async () => {
@@ -241,6 +308,9 @@ export default function AdminOrders() {
   });
 
   const totalPages = Math.ceil((data?.total || 0) / pageSize);
+  const inReviewOrders = data?.orders.filter((o: any) => o.order_status === "in_review") || [];
+  const selectedOrders = data?.orders.filter((o: any) => selectedIds.has(o.id)) || [];
+  const selectedTotal = selectedOrders.reduce((s: number, o: any) => s + Number(o.total_amount), 0);
 
   return (
     <div className="space-y-4">
@@ -250,6 +320,15 @@ export default function AdminOrders() {
           <ShoppingCart className="h-6 w-6" /> অর্ডার ম্যানেজমেন্ট
         </h1>
         <div className="flex gap-2 flex-wrap items-center">
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={exportCSV}>
+            <Download className="h-3.5 w-3.5" /> CSV
+          </Button>
+          {selectedIds.size > 0 && (
+            <Button size="sm" className="gap-1.5" onClick={bulkSendToSteadfast} disabled={bulkLoading}>
+              {bulkLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Rocket className="h-3.5 w-3.5" />}
+              বাল্ক শিপিং ({selectedIds.size}টি — ৳{selectedTotal.toLocaleString()})
+            </Button>
+          )}
           <Button variant="outline" size="sm" className="gap-1.5" onClick={syncAllShipped} disabled={syncingAll}>
             {syncingAll ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
             স্ট্যাটাস সিঙ্ক
@@ -310,6 +389,18 @@ export default function AdminOrders() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-8">
+                      <Checkbox
+                        checked={inReviewOrders.length > 0 && inReviewOrders.every((o: any) => selectedIds.has(o.id))}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSelectedIds(new Set(inReviewOrders.map((o: any) => o.id)));
+                          } else {
+                            setSelectedIds(new Set());
+                          }
+                        }}
+                      />
+                    </TableHead>
                     <TableHead className="w-6"></TableHead>
                     <TableHead>অর্ডার</TableHead>
                     <TableHead>কাস্টমার</TableHead>
@@ -325,6 +416,11 @@ export default function AdminOrders() {
                     return (
                       <Fragment key={order.id}>
                         <TableRow>
+                          <TableCell className="pr-0">
+                            {order.order_status === "in_review" ? (
+                              <Checkbox checked={selectedIds.has(order.id)} onCheckedChange={() => toggleSelect(order.id)} />
+                            ) : <div className="w-4" />}
+                          </TableCell>
                           <TableCell className="pr-0">
                             <div className={`w-2.5 h-2.5 rounded-full ${statusDotColors[order.order_status] || "bg-gray-400"}`} />
                           </TableCell>
@@ -408,7 +504,7 @@ export default function AdminOrders() {
                         </TableRow>
                         {expandedCourier === order.id && courierResults[order.customer_phone] && (
                           <TableRow>
-                            <TableCell colSpan={7} className="bg-muted/20 p-4">
+                            <TableCell colSpan={8} className="bg-muted/20 p-4">
                               <CourierResultCards data={courierResults[order.customer_phone]} />
                             </TableCell>
                           </TableRow>
@@ -417,7 +513,7 @@ export default function AdminOrders() {
                     );
                   })}
                   {data?.orders.length === 0 && (
-                    <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">কোনো অর্ডার নেই</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">কোনো অর্ডার নেই</TableCell></TableRow>
                   )}
                 </TableBody>
               </Table>
