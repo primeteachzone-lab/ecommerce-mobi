@@ -320,6 +320,15 @@ export default function AdminOrders() {
           <ShoppingCart className="h-6 w-6" /> অর্ডার ম্যানেজমেন্ট
         </h1>
         <div className="flex gap-2 flex-wrap items-center">
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={exportCSV}>
+            <Download className="h-3.5 w-3.5" /> CSV
+          </Button>
+          {selectedIds.size > 0 && (
+            <Button size="sm" className="gap-1.5" onClick={bulkSendToSteadfast} disabled={bulkLoading}>
+              {bulkLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Rocket className="h-3.5 w-3.5" />}
+              বাল্ক শিপিং ({selectedIds.size}টি — ৳{selectedTotal.toLocaleString()})
+            </Button>
+          )}
           <Button variant="outline" size="sm" className="gap-1.5" onClick={syncAllShipped} disabled={syncingAll}>
             {syncingAll ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
             স্ট্যাটাস সিঙ্ক
