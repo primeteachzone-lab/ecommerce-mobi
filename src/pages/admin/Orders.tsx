@@ -504,7 +504,7 @@ export default function AdminOrders() {
                         </TableRow>
                         {expandedCourier === order.id && courierResults[order.customer_phone] && (
                           <TableRow>
-                            <TableCell colSpan={7} className="bg-muted/20 p-4">
+                            <TableCell colSpan={8} className="bg-muted/20 p-4">
                               <CourierResultCards data={courierResults[order.customer_phone]} />
                             </TableCell>
                           </TableRow>
