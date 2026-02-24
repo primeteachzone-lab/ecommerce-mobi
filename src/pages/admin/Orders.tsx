@@ -356,7 +356,12 @@ export default function AdminOrders() {
                             <Badge className={statusColors[order.order_status] || ""} variant="outline">
                               {statusLabels[order.order_status] || order.order_status}
                             </Badge>
-                            {(order.shipping_address as any)?.tracking_number && (
+                            {order.order_status === "processing" && (order.shipping_address as any)?.consignment_id && (
+                              <p className="text-[10px] font-mono text-purple-600 mt-0.5">
+                                Parcel Id: #{(order.shipping_address as any).consignment_id}
+                              </p>
+                            )}
+                            {(order.order_status === "shipped" || order.order_status === "delivered") && (order.shipping_address as any)?.tracking_number && (
                               <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
                                 🚚 {(order.shipping_address as any).tracking_number}
                               </p>
