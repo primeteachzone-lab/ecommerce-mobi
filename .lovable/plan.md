@@ -1,36 +1,53 @@
 
 
-# ফোনের পাশে ইনলাইন কুরিয়ার স্ট্যাটাস চেকার ফিরিয়ে আনা
+# অর্ডার স্ট্যাটাস ওয়ার্কফ্লো আপডেট
 
-## কী করা হবে
+## নতুন ওয়ার্কফ্লো
 
-অর্ডার টেবিলে প্রতিটি ফোন নম্বরের পাশে একটি ছোট কুরিয়ার চেক বাটন থাকবে। ক্লিক করলে সেই নম্বরের কুরিয়ার হিস্টোরি (মোট পার্সেল, সফল, ক্যান্সেল, সাকসেস রেট) দেখাবে -- রো এক্সপান্ড হয়ে নিচে CourierResultCards দেখাবে।
-
-উপরের বড় "কুরিয়ার স্ট্যাটাস চেকার" কার্ড ফিরবে না -- শুধু ইনলাইন ফিচারটি।
-
----
+```text
+pending → confirmed → in_review → processing → shipped → delivered/cancelled
+                                       ↑
+                                  Steadfast-এ পাঠানো হবে এখানে
+                                  Parcel ID দেখাবে
+                                  shipped/delivered/cancelled অটো সিঙ্ক
+```
 
 ## পরিবর্তনসমূহ
 
-### `src/pages/admin/Orders.tsx`
+### 1. ডাটাবেস মাইগ্রেশন
+- `order_status` enum-এ `in_review` ভ্যালু যোগ করা হবে (`confirmed`-এর পরে)
 
-1. নতুন state যোগ হবে:
-   - `expandedCourier` -- কোন অর্ডারের কুরিয়ার ডেটা এক্সপান্ড করা আছে
-   - `courierResults` -- ফোন নম্বর অনুযায়ী ক্যাশ করা কুরিয়ার রেজাল্ট
-   - `courierLoading` -- কোন অর্ডারের জন্য লোড হচ্ছে
+### 2. `src/pages/admin/Orders.tsx` আপডেট
 
-2. `checkCourierInline(orderId, phone)` ফাংশন -- `courier-check` edge function কল করে রেজাল্ট সেভ করবে
+**স্ট্যাটাস লেবেল/কালার/আইকন:**
+- `in_review` যোগ হবে -- লেবেল: "ইন-রিভিউ", কালার: orange/amber, আইকন: `FileSearch` বা `ClipboardCheck`
 
-3. ফোন কলামে ফোন নম্বরের পাশে একটি ছোট Truck আইকন বাটন থাকবে -- ক্লিক করলে কুরিয়ার চেক হবে এবং রো এক্সপান্ড/কলাপ্স হবে
+**অ্যাকশন বাটন লজিক পরিবর্তন:**
+- `pending` অর্ডারে → CheckCircle (কনফার্ম মোডাল) -- এটা আগের মতোই
+- `confirmed` অর্ডারে → "ইন-রিভিউ" বাটন (এক ক্লিকে `in_review`-তে পাঠাবে)
+- `in_review` অর্ডারে → Zap (⚡) বাটন (Steadfast-এ পাঠাবে)
 
-4. প্রতিটি অর্ডার রো-র নিচে একটি এক্সপান্ডেবল রো থাকবে যেখানে `CourierResultCards` কম্পোনেন্ট দেখাবে
+**`sendToSteadfast` ফাংশন পরিবর্তন:**
+- Steadfast-এ বুকিং হওয়ার পর স্ট্যাটাস `processing`-এ যাবে (`shipped`-এর বদলে)
+- Parcel ID, tracking number সব `shipping_address` JSON-এ সেভ হবে
 
-5. মিনি স্ট্যাটস ব্যাজ (মোট/সফল/ক্যান্সেল) ফোনের নিচে ছোট করে দেখাবে যখন ডেটা লোড হয়ে যাবে
+**স্ট্যাটাস কলামে Parcel ID দেখানো:**
+- `processing` স্ট্যাটাসে Parcel ID দেখাবে (যেমন: `Parcel Id: #222218248`)
+- `shipped` স্ট্যাটাসেও tracking number দেখাবে
 
-### টেকনিক্যাল ডিটেলস
+**ফিল্টার ট্যাগ:**
+- `in_review` ফিল্টার ট্যাগ যোগ হবে (confirmed-এর পরে, processing-এর আগে)
 
-- `courier-check` edge function ইতোমধ্যে আছে, সেটাই ব্যবহার হবে
-- `CourierResultCards` কম্পোনেন্ট ইতোমধ্যে আছে, সেটাই এক্সপান্ডেড রো-তে দেখাবে
-- `ChevronDown`, `ChevronUp`, `Loader2`, `Truck` আইকন ইম্পোর্ট করা হবে
-- কোনো নতুন ফাইল তৈরি হবে না, শুধু `Orders.tsx` আপডেট হবে
+**অটো সিঙ্ক লজিক পরিবর্তন:**
+- `syncAllShipped` ফাংশন `processing` এবং `shipped` দুটোই চেক করবে
+- Steadfast থেকে `in_transit`/`dispatched` পেলে → `shipped`
+- `delivered` পেলে → `delivered`
+- `cancelled` পেলে → `cancelled`
+
+### 3. টেকনিক্যাল ডিটেইলস
+
+- ডাটাবেস enum আপডেটের জন্য SQL: `ALTER TYPE order_status ADD VALUE 'in_review' AFTER 'confirmed'`
+- কোনো নতুন ফাইল তৈরি হবে না
+- `OrderConfirmModal` কোনো পরিবর্তন হবে না
+- শুধু `Orders.tsx` এবং ডাটাবেস আপডেট হবে
 
