@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "@/context/CartContext";
 import { CompareProvider } from "@/context/CompareContext";
+import { CustomerProvider } from "@/context/CustomerContext";
 import CartSidebar from "@/components/CartSidebar";
 import CompareBar from "@/components/CompareBar";
 import FBPixelProvider from "@/components/FBPixelProvider";
@@ -17,6 +18,14 @@ import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import OrderSuccess from "./pages/OrderSuccess";
 import NotFound from "./pages/NotFound";
+import CustomerLogin from "./pages/customer/Login";
+import CustomerRegister from "./pages/customer/Register";
+import ForgotPassword from "./pages/customer/ForgotPassword";
+import ResetPassword from "./pages/customer/ResetPassword";
+import CustomerDashboard from "./pages/customer/Dashboard";
+import CustomerOrders from "./pages/customer/Orders";
+import CustomerWishlist from "./pages/customer/Wishlist";
+import CustomerProfile from "./pages/customer/Profile";
 
 // Admin
 import AdminLogin from "./pages/admin/Login";
@@ -40,8 +49,9 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <CartProvider>
-        <CompareProvider>
+    <CartProvider>
+      <CompareProvider>
+        <CustomerProvider>
           <Toaster />
           <Sonner />
           <BrowserRouter>
@@ -57,6 +67,16 @@ const App = () => (
               <Route path="/order-success/:orderNumber" element={<OrderSuccess />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:id" element={<BlogPost />} />
+
+              {/* Customer Auth & Account */}
+              <Route path="/login" element={<CustomerLogin />} />
+              <Route path="/register" element={<CustomerRegister />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/account" element={<CustomerDashboard />} />
+              <Route path="/account/orders" element={<CustomerOrders />} />
+              <Route path="/account/wishlist" element={<CustomerWishlist />} />
+              <Route path="/account/profile" element={<CustomerProfile />} />
 
               {/* Admin Routes */}
               <Route path="/admin/login" element={<AdminLogin />} />
@@ -79,8 +99,9 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
-        </CompareProvider>
-      </CartProvider>
+        </CustomerProvider>
+      </CompareProvider>
+    </CartProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
