@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2, Save, Store, Truck, CreditCard, Settings2 } from "lucide-react";
+import { Loader2, Save, Store, Truck, CreditCard, Settings2, BarChart3 } from "lucide-react";
 
 interface StoreInfo {
   name: string; phone: string; email: string; address: string; logo_url: string;
@@ -23,6 +23,9 @@ interface PaymentMethods {
 interface CourierSettings {
   default_courier: string; auto_sync_hours: number;
 }
+interface FacebookPixel {
+  pixel_id: string; enabled: boolean;
+}
 
 export default function AdminSettings() {
   const { user } = useAuth();
@@ -34,6 +37,7 @@ export default function AdminSettings() {
   const [delivery, setDelivery] = useState<DeliveryCharges>({ dhaka_inside: 70, dhaka_outside: 130, free_delivery_min: 0 });
   const [payment, setPayment] = useState<PaymentMethods>({ cod: true, bkash: false, nagad: false, bkash_number: "", nagad_number: "" });
   const [courier, setCourier] = useState<CourierSettings>({ default_courier: "steadfast", auto_sync_hours: 6 });
+  const [fbPixel, setFbPixel] = useState<FacebookPixel>({ pixel_id: "", enabled: false });
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -44,6 +48,7 @@ export default function AdminSettings() {
           if (row.key === "delivery_charges") setDelivery(row.value);
           if (row.key === "payment_methods") setPayment(row.value);
           if (row.key === "courier_settings") setCourier(row.value);
+          if (row.key === "facebook_pixel") setFbPixel(row.value);
         });
       }
       setLoading(false);
@@ -227,6 +232,31 @@ export default function AdminSettings() {
           </div>
           <Button size="sm" className="gap-1.5" onClick={() => saveSetting("courier_settings", courier)} disabled={saving === "courier_settings"}>
             {saving === "courier_settings" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} সেভ করুন
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Facebook Pixel */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4" /> Facebook Pixel</CardTitle>
+          <CardDescription>Facebook পিক্সেল আইডি সেট করুন — PageView, AddToCart, Purchase ইভেন্ট অটোমেটিক ট্র্যাক হবে</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between p-3 rounded-lg border">
+            <div>
+              <p className="font-medium text-sm">পিক্সেল ট্র্যাকিং</p>
+              <p className="text-xs text-muted-foreground">অন করলে সব পেজে পিক্সেল লোড হবে</p>
+            </div>
+            <Switch checked={fbPixel.enabled} onCheckedChange={v => setFbPixel(p => ({ ...p, enabled: v }))} />
+          </div>
+          <div className="space-y-2">
+            <Label>Pixel ID</Label>
+            <Input value={fbPixel.pixel_id} onChange={e => setFbPixel(p => ({ ...p, pixel_id: e.target.value }))} placeholder="123456789012345" />
+            <p className="text-xs text-muted-foreground">Facebook Business Manager → Events Manager থেকে Pixel ID কপি করুন</p>
+          </div>
+          <Button size="sm" className="gap-1.5" onClick={() => saveSetting("facebook_pixel", fbPixel)} disabled={saving === "facebook_pixel"}>
+            {saving === "facebook_pixel" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} সেভ করুন
           </Button>
         </CardContent>
       </Card>
