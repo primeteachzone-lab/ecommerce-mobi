@@ -1,15 +1,17 @@
 import { useState, useEffect } from "react";
-import { Menu, X, ChevronDown, MessageCircle, ShoppingCart } from "lucide-react";
+import { Menu, X, ChevronDown, MessageCircle, ShoppingCart, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { categories, getWhatsAppLink } from "@/data/products";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/context/CartContext";
+import { useCustomer } from "@/context/CustomerContext";
 
 const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { totalItems, setIsOpen } = useCart();
+  const { user, profile } = useCustomer();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -79,6 +81,14 @@ const Header = () => {
 
         {/* CTA + Mobile Toggle */}
         <div className="flex items-center gap-2">
+          {/* Account */}
+          <a
+            href={user ? "/account" : "/login"}
+            className="flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 hover:bg-secondary"
+            title={user ? (profile?.full_name || "অ্যাকাউন্ট") : "লগইন"}
+          >
+            <User className={`h-5 w-5 ${user ? "text-accent" : "text-foreground/70"}`} />
+          </a>
           <button
             onClick={() => setIsOpen(true)}
             className="relative flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 hover:bg-secondary"
@@ -125,6 +135,9 @@ const Header = () => {
                 ))}
               </div>
               <a href="/blog" className="rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground">ব্লগ/টিপস</a>
+              <a href={user ? "/account" : "/login"} className="rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground">
+                {user ? "👤 আমার অ্যাকাউন্ট" : "🔐 লগইন / রেজিস্ট্রেশন"}
+              </a>
               <a href="#contact" className="rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground">যোগাযোগ</a>
               <div className="mt-3 border-t border-border/30 pt-4">
                 <Button asChild className="w-full rounded-full bg-success font-semibold text-success-foreground hover:bg-success/90">
