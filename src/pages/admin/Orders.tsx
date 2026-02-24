@@ -503,7 +503,9 @@ export default function AdminOrders() {
                               const orderItems = (order as any).order_items || [];
                               if (!orderItems.length) return <span className="text-xs text-muted-foreground">—</span>;
                               const first = orderItems[0];
-                              const img = first.product_id ? data?.productImages?.[first.product_id] : null;
+                              const img = first.product_id
+                                ? data?.productImages?.[first.product_id]
+                                : data?.productImages?.[`name:${first.product_name}`] || null;
                               const totalQty = orderItems.reduce((s: number, i: any) => s + i.quantity, 0);
                               return (
                                 <div className="flex items-center gap-2">
