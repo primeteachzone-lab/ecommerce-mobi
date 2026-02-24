@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { trackInitiateCheckout } from "@/lib/fbpixel";
 import { useIncompleteOrder } from "@/hooks/useIncompleteOrder";
+import { useCustomer } from "@/context/CustomerContext";
 
 const divisions = [
   "ঢাকা", "চট্টগ্রাম", "রাজশাহী", "খুলনা", "বরিশাল", "সিলেট", "রংপুর", "ময়মনসিংহ",
@@ -22,10 +23,25 @@ type PaymentMethod = "cod" | "bkash" | "nagad";
 const Checkout = () => {
   const { items, subtotal, removeFromCart, clearCart } = useCart();
   const navigate = useNavigate();
+  const { user, profile } = useCustomer();
   const [form, setForm] = useState({
     name: "", phone: "", email: "", division: "", district: "", thana: "", address: "",
   });
   const [payment, setPayment] = useState<PaymentMethod>("cod");
+
+  // Autofill from profile
+  useEffect(() => {
+    if (profile) {
+      setForm(f => ({
+        ...f,
+        name: f.name || profile.full_name || "",
+        phone: f.phone || profile.phone || "",
+        email: f.email || profile.email || "",
+        division: f.division || (profile.default_address as any)?.division || "",
+        address: f.address || (profile.default_address as any)?.address || "",
+      }));
+    }
+  }, [profile]);
 
   const deliveryCharge = subtotal >= 5000 ? 0 : 120;
   const total = subtotal + deliveryCharge;
@@ -78,10 +94,11 @@ const Checkout = () => {
       const { data: order, error: orderError } = await supabase
         .from("orders")
         .insert({
-          order_number: "", // trigger will override
+          order_number: "",
           customer_name: form.name,
           customer_phone: form.phone,
           customer_email: form.email || null,
+          user_id: user?.id || null,
           shipping_address: {
             division: form.division,
             district: form.district,
