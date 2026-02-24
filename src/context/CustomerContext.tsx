@@ -26,10 +26,21 @@ interface CustomerContextType {
 
 const CustomerContext = createContext<CustomerContextType | null>(null);
 
+const defaultContext: CustomerContextType = {
+  user: null,
+  session: null,
+  profile: null,
+  loading: true,
+  signUp: async () => ({ error: null }),
+  signIn: async () => ({ error: null }),
+  signOut: async () => {},
+  updateProfile: async () => {},
+  refreshProfile: async () => {},
+};
+
 export function useCustomer() {
   const ctx = useContext(CustomerContext);
-  if (!ctx) throw new Error("useCustomer must be used within CustomerProvider");
-  return ctx;
+  return ctx ?? defaultContext;
 }
 
 export function CustomerProvider({ children }: { children: ReactNode }) {
