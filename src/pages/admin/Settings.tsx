@@ -24,7 +24,7 @@ interface CourierSettings {
   default_courier: string; auto_sync_hours: number;
 }
 interface FacebookPixel {
-  pixel_id: string; enabled: boolean;
+  pixel_id: string; access_token: string; test_event_code: string; enabled: boolean;
 }
 
 export default function AdminSettings() {
