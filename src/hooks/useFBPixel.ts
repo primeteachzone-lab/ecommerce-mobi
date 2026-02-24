@@ -17,9 +17,9 @@ export function useFBPixelInit() {
       .eq("key", "facebook_pixel")
       .maybeSingle()
       .then(({ data }) => {
-        const pixelId = (data?.value as any)?.pixel_id;
-        if (pixelId) {
-          initFBPixel(pixelId);
+        const config = data?.value as any;
+        if (config?.enabled && config?.pixel_id) {
+          initFBPixel(config.pixel_id);
         }
       });
   }, []);
