@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,9 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2, Save, Store, Truck, CreditCard, Settings2, BarChart3 } from "lucide-react";
+import { Loader2, Save, Store, Truck, CreditCard, Settings2, BarChart3, CheckCircle2, XCircle, RefreshCw, Send } from "lucide-react";
 
 interface StoreInfo {
   name: string; phone: string; email: string; address: string; logo_url: string;
@@ -276,6 +278,9 @@ export default function AdminSettings() {
           </Button>
         </CardContent>
       </Card>
+
+      {/* Facebook CAPI Status */}
+      <FacebookCAPIStatus />
     </div>
   );
 }
