@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -11,6 +11,7 @@ import { Trash2, ArrowLeft, ShoppingBag, Banknote, CreditCard, Smartphone, Loade
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { trackInitiateCheckout } from "@/lib/fbpixel";
+import { useIncompleteOrder } from "@/hooks/useIncompleteOrder";
 
 const divisions = [
   "ঢাকা", "চট্টগ্রাম", "রাজশাহী", "খুলনা", "বরিশাল", "সিলেট", "রংপুর", "ময়মনসিংহ",
@@ -29,8 +30,35 @@ const Checkout = () => {
   const deliveryCharge = subtotal >= 5000 ? 0 : 120;
   const total = subtotal + deliveryCharge;
 
+  const { saveIncomplete, markConverted } = useIncompleteOrder({
+    pageSource: "checkout",
+    products: items.map((i) => ({
+      name: i.product.name,
+      id: i.product.id,
+      price: i.product.price,
+      quantity: i.quantity,
+      image: i.product.images[0],
+    })),
+  });
+
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>();
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const newForm = { ...form, [e.target.name]: e.target.value };
+    setForm(newForm);
+
+    // Debounced save for incomplete tracking
+    if (e.target.name === "name" || e.target.name === "phone" || e.target.name === "email") {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(() => {
+        saveIncomplete({
+          name: newForm.name,
+          phone: newForm.phone,
+          email: newForm.email,
+          formData: { division: newForm.division, address: newForm.address },
+        });
+      }, 2000);
+    }
   };
 
   const [submitting, setSubmitting] = useState(false);
@@ -82,7 +110,10 @@ const Checkout = () => {
       const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
       if (itemsError) throw itemsError;
 
-      // 3. Success — pass full order data to success page
+      // 3. Mark incomplete as converted
+      await markConverted(order.id);
+
+      // 4. Success — pass full order data to success page
       clearCart();
       toast.success("অর্ডার সফলভাবে সম্পন্ন হয়েছে!");
       navigate(`/order-success/${order.order_number}`, {
