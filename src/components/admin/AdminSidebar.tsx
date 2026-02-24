@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   LayoutDashboard,
   Package,
@@ -7,6 +8,12 @@ import {
   Settings,
   LogOut,
   FolderTree,
+  DollarSign,
+  Users,
+  ChevronDown,
+  Clock,
+  Truck,
+  PackageCheck,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
@@ -22,19 +29,35 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
-const menuItems = [
+const mainItems = [
   { title: "ড্যাশবোর্ড", url: "/admin", icon: LayoutDashboard },
+];
+
+const orderSubItems = [
+  { title: "সব অর্ডার", url: "/admin/orders", icon: ShoppingCart },
+  { title: "পেন্ডিং", url: "/admin/orders?status=pending", icon: Clock },
+  { title: "শিপড", url: "/admin/orders?status=shipped", icon: Truck },
+  { title: "ডেলিভারড", url: "/admin/orders?status=delivered", icon: PackageCheck },
+];
+
+const bottomItems = [
   { title: "প্রোডাক্ট", url: "/admin/products", icon: Package },
   { title: "ক্যাটাগরি", url: "/admin/categories", icon: FolderTree },
-  { title: "অর্ডার", url: "/admin/orders", icon: ShoppingCart },
   { title: "ইনভেন্টরি", url: "/admin/inventory", icon: Warehouse },
   { title: "কুপন", url: "/admin/coupons", icon: Ticket },
+  { title: "ফাইন্যান্স", url: "/admin/finance", icon: DollarSign },
+  { title: "কাস্টমার", url: "/admin/customers", icon: Users },
   { title: "সেটিংস", url: "/admin/settings", icon: Settings },
 ];
 
 export default function AdminSidebar() {
   const { signOut, user } = useAuth();
+  const [ordersOpen, setOrdersOpen] = useState(true);
+
+  const linkClass = "rounded-xl px-3 py-2.5 text-sidebar-foreground/70 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
+  const activeClass = "bg-sidebar-accent text-sidebar-accent-foreground font-semibold";
 
   return (
     <Sidebar className="border-r border-sidebar-border">
@@ -52,15 +75,48 @@ export default function AdminSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent className="px-2">
             <SidebarMenu>
-              {menuItems.map((item) => (
+              {/* Dashboard */}
+              {mainItems.map((item) => (
                 <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton asChild>
-                    <NavLink
-                      to={item.url}
-                      end={item.url === "/admin"}
-                      className="rounded-xl px-3 py-2.5 text-sidebar-foreground/70 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                      activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
-                    >
+                    <NavLink to={item.url} end className={linkClass} activeClassName={activeClass}>
+                      <item.icon className="mr-2.5 h-4 w-4" />
+                      <span className="text-sm">{item.title}</span>
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+
+              {/* Orders collapsible */}
+              <Collapsible open={ordersOpen} onOpenChange={setOrdersOpen}>
+                <SidebarMenuItem>
+                  <CollapsibleTrigger asChild>
+                    <button className={`flex w-full items-center rounded-xl px-3 py-2.5 text-sm text-sidebar-foreground/70 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground`}>
+                      <ShoppingCart className="mr-2.5 h-4 w-4" />
+                      <span className="flex-1 text-left">অর্ডার</span>
+                      <ChevronDown className={`h-3.5 w-3.5 transition-transform ${ordersOpen ? "rotate-180" : ""}`} />
+                    </button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <div className="ml-4 mt-1 space-y-0.5 border-l border-sidebar-border pl-3">
+                      {orderSubItems.map((sub) => (
+                        <SidebarMenuButton key={sub.title} asChild>
+                          <NavLink to={sub.url} end className="rounded-lg px-2.5 py-2 text-sidebar-foreground/60 transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium">
+                            <sub.icon className="mr-2 h-3.5 w-3.5" />
+                            <span className="text-xs">{sub.title}</span>
+                          </NavLink>
+                        </SidebarMenuButton>
+                      ))}
+                    </div>
+                  </CollapsibleContent>
+                </SidebarMenuItem>
+              </Collapsible>
+
+              {/* Rest */}
+              {bottomItems.map((item) => (
+                <SidebarMenuItem key={item.url}>
+                  <SidebarMenuButton asChild>
+                    <NavLink to={item.url} end={item.url === "/admin"} className={linkClass} activeClassName={activeClass}>
                       <item.icon className="mr-2.5 h-4 w-4" />
                       <span className="text-sm">{item.title}</span>
                     </NavLink>
