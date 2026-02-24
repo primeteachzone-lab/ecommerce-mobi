@@ -197,9 +197,6 @@ export default function AdminOrders() {
     });
   };
 
-  const inReviewOrders = data?.orders.filter((o: any) => o.order_status === "in_review") || [];
-  const selectedOrders = data?.orders.filter((o: any) => selectedIds.has(o.id)) || [];
-  const selectedTotal = selectedOrders.reduce((s: number, o: any) => s + Number(o.total_amount), 0);
 
   const bulkSendToSteadfast = async () => {
     if (!selectedOrders.length) return;
@@ -311,6 +308,9 @@ export default function AdminOrders() {
   });
 
   const totalPages = Math.ceil((data?.total || 0) / pageSize);
+  const inReviewOrders = data?.orders.filter((o: any) => o.order_status === "in_review") || [];
+  const selectedOrders = data?.orders.filter((o: any) => selectedIds.has(o.id)) || [];
+  const selectedTotal = selectedOrders.reduce((s: number, o: any) => s + Number(o.total_amount), 0);
 
   return (
     <div className="space-y-4">
