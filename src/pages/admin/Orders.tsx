@@ -335,13 +335,22 @@ export default function AdminOrders() {
       if (statusFilter !== "all") q = q.eq("order_status", statusFilter as any);
       const { data, count } = await q;
 
-      // Fetch product images for the items
+      // Fetch product images - by product_id or by product_name fallback
       const productIds = new Set<string>();
-      (data || []).forEach((o: any) => o.order_items?.forEach((i: any) => { if (i.product_id) productIds.add(i.product_id); }));
+      const productNames = new Set<string>();
+      (data || []).forEach((o: any) => o.order_items?.forEach((i: any) => {
+        if (i.product_id) productIds.add(i.product_id);
+        else if (i.product_name) productNames.add(i.product_name);
+      }));
       let productImages: Record<string, string> = {};
       if (productIds.size > 0) {
         const { data: products } = await supabase.from("products").select("id, images").in("id", Array.from(productIds));
         products?.forEach((p: any) => { if (p.images?.[0]) productImages[p.id] = p.images[0]; });
+      }
+      // Fallback: match by name for items without product_id
+      if (productNames.size > 0) {
+        const { data: products } = await supabase.from("products").select("id, name, images").in("name", Array.from(productNames));
+        products?.forEach((p: any) => { if (p.images?.[0]) productImages[`name:${p.name}`] = p.images[0]; });
       }
 
       return { orders: data || [], total: count || 0, productImages };
@@ -494,7 +503,9 @@ export default function AdminOrders() {
                               const orderItems = (order as any).order_items || [];
                               if (!orderItems.length) return <span className="text-xs text-muted-foreground">—</span>;
                               const first = orderItems[0];
-                              const img = first.product_id ? data?.productImages?.[first.product_id] : null;
+                              const img = first.product_id
+                                ? data?.productImages?.[first.product_id]
+                                : data?.productImages?.[`name:${first.product_name}`] || null;
                               const totalQty = orderItems.reduce((s: number, i: any) => s + i.quantity, 0);
                               return (
                                 <div className="flex items-center gap-2">
