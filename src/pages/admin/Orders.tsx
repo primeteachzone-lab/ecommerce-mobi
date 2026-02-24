@@ -383,7 +383,7 @@ export default function AdminOrders() {
           { key: "all", label: "সব", count: allOrders?.length || 0 },
           { key: "pending", label: "পেন্ডিং", count: statusCounts.pending || 0 },
           { key: "confirmed", label: "কনফার্মড", count: statusCounts.confirmed || 0 },
-          { key: "in_review", label: "ইন-রিভিউ", count: statusCounts.in_review || 0 },
+          
           { key: "processing", label: "প্রসেসিং", count: statusCounts.processing || 0 },
           { key: "shipped", label: "শিপড", count: statusCounts.shipped || 0 },
           { key: "delivered", label: "ডেলিভারড", count: statusCounts.delivered || 0 },
