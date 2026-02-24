@@ -37,7 +37,7 @@ export default function AdminSettings() {
   const [delivery, setDelivery] = useState<DeliveryCharges>({ dhaka_inside: 70, dhaka_outside: 130, free_delivery_min: 0 });
   const [payment, setPayment] = useState<PaymentMethods>({ cod: true, bkash: false, nagad: false, bkash_number: "", nagad_number: "" });
   const [courier, setCourier] = useState<CourierSettings>({ default_courier: "steadfast", auto_sync_hours: 6 });
-  const [fbPixel, setFbPixel] = useState<FacebookPixel>({ pixel_id: "", enabled: false });
+  const [fbPixel, setFbPixel] = useState<FacebookPixel>({ pixel_id: "", access_token: "", test_event_code: "", enabled: false });
 
   useEffect(() => {
     const fetchSettings = async () => {
