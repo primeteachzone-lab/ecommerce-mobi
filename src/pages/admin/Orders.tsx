@@ -53,8 +53,14 @@ const statusIcons: Record<string, React.ReactNode> = {
 };
 
 export default function AdminOrders() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const statusFilter = searchParams.get("status") || "all";
+  const setStatusFilter = (s: string) => {
+    if (s === "all") { setSearchParams({}); }
+    else { setSearchParams({ status: s }); }
+  };
+  const [page, setPage] = useState(0);
   const [page, setPage] = useState(0);
   const [confirmOrder, setConfirmOrder] = useState<any>(null);
   const [expandedCourier, setExpandedCourier] = useState<string | null>(null);
