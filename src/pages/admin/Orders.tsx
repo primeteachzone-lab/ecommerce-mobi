@@ -61,7 +61,6 @@ export default function AdminOrders() {
     else { setSearchParams({ status: s }); }
   };
   const [page, setPage] = useState(0);
-  const [page, setPage] = useState(0);
   const [confirmOrder, setConfirmOrder] = useState<any>(null);
   const [expandedCourier, setExpandedCourier] = useState<string | null>(null);
   const [courierResults, setCourierResults] = useState<Record<string, any>>({});
