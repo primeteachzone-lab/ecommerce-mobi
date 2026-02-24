@@ -68,6 +68,17 @@ export default function OrderDetail() {
         order_id: id!, action: "status_changed",
         details: `স্ট্যাটাস পরিবর্তন: ${statusLabels[status] || status}`, staff_name: "Admin"
       });
+
+      // Send Facebook CAPI event for confirmed/delivered orders
+      if (status === "confirmed" || status === "delivered") {
+        try {
+          await supabase.functions.invoke("fb-capi", {
+            body: { order_id: id, event_name: "Purchase" },
+          });
+        } catch (fbErr) {
+          console.error("FB CAPI error (non-blocking):", fbErr);
+        }
+      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-order", id] });
