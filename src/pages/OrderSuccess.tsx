@@ -1,6 +1,8 @@
 import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useRef } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { trackPurchase } from "@/lib/fbpixel";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Home, ShoppingBag, MapPin, Phone, User, CreditCard, Truck, Package, Clock } from "lucide-react";
 import { motion } from "framer-motion";
@@ -37,6 +39,18 @@ const OrderSuccess = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const order = location.state as OrderState | null;
+
+  const purchaseTracked = useRef(false);
+  useEffect(() => {
+    if (order && !purchaseTracked.current) {
+      purchaseTracked.current = true;
+      trackPurchase(
+        order.orderNumber,
+        order.items.map((i) => ({ id: i.name })),
+        order.total
+      );
+    }
+  }, [order]);
 
   // Estimate delivery: 3-5 days for Dhaka, 5-7 days outside
   const isDhaka = order?.shippingAddress?.division === "ঢাকা";
