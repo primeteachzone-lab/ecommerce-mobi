@@ -24,7 +24,7 @@ interface CourierSettings {
   default_courier: string; auto_sync_hours: number;
 }
 interface FacebookPixel {
-  pixel_id: string; enabled: boolean;
+  pixel_id: string; access_token: string; test_event_code: string; enabled: boolean;
 }
 
 export default function AdminSettings() {
@@ -37,7 +37,7 @@ export default function AdminSettings() {
   const [delivery, setDelivery] = useState<DeliveryCharges>({ dhaka_inside: 70, dhaka_outside: 130, free_delivery_min: 0 });
   const [payment, setPayment] = useState<PaymentMethods>({ cod: true, bkash: false, nagad: false, bkash_number: "", nagad_number: "" });
   const [courier, setCourier] = useState<CourierSettings>({ default_courier: "steadfast", auto_sync_hours: 6 });
-  const [fbPixel, setFbPixel] = useState<FacebookPixel>({ pixel_id: "", enabled: false });
+  const [fbPixel, setFbPixel] = useState<FacebookPixel>({ pixel_id: "", access_token: "", test_event_code: "", enabled: false });
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -239,8 +239,8 @@ export default function AdminSettings() {
       {/* Facebook Pixel */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4" /> Facebook Pixel</CardTitle>
-          <CardDescription>Facebook পিক্সেল আইডি সেট করুন — PageView, AddToCart, Purchase ইভেন্ট অটোমেটিক ট্র্যাক হবে</CardDescription>
+          <CardTitle className="text-base flex items-center gap-2"><BarChart3 className="h-4 w-4" /> Facebook Pixel / Conversions API</CardTitle>
+          <CardDescription>Facebook পিক্সেল ও Conversions API সেটআপ করুন — PageView, AddToCart, Purchase ইভেন্ট অটোমেটিক ট্র্যাক হবে</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between p-3 rounded-lg border">
@@ -250,11 +250,27 @@ export default function AdminSettings() {
             </div>
             <Switch checked={fbPixel.enabled} onCheckedChange={v => setFbPixel(p => ({ ...p, enabled: v }))} />
           </div>
+
+          <Separator />
+
           <div className="space-y-2">
-            <Label>Pixel ID</Label>
+            <Label>Dataset ID / Pixel ID</Label>
             <Input value={fbPixel.pixel_id} onChange={e => setFbPixel(p => ({ ...p, pixel_id: e.target.value }))} placeholder="123456789012345" />
-            <p className="text-xs text-muted-foreground">Facebook Business Manager → Events Manager থেকে Pixel ID কপি করুন</p>
+            <p className="text-xs text-muted-foreground">Facebook Business Manager → Events Manager → Settings → Dataset ID কপি করুন</p>
           </div>
+
+          <div className="space-y-2">
+            <Label>Access Token (Conversions API)</Label>
+            <Input type="password" value={fbPixel.access_token} onChange={e => setFbPixel(p => ({ ...p, access_token: e.target.value }))} placeholder="EAA..." />
+            <p className="text-xs text-muted-foreground">Events Manager → Settings → Generate Access Token। ⚠️ এই টোকেন Facebook আর দেখাবে না, তাই সেভ করে রাখুন</p>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Test Event Code</Label>
+            <Input value={fbPixel.test_event_code} onChange={e => setFbPixel(p => ({ ...p, test_event_code: e.target.value }))} placeholder="TEST12345" />
+            <p className="text-xs text-muted-foreground">Events Manager → Test Events ট্যাব থেকে কোড নিন। টেস্টিং শেষ হলে এটি খালি রাখুন</p>
+          </div>
+
           <Button size="sm" className="gap-1.5" onClick={() => saveSetting("facebook_pixel", fbPixel)} disabled={saving === "facebook_pixel"}>
             {saving === "facebook_pixel" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} সেভ করুন
           </Button>
