@@ -16,7 +16,7 @@ import OrderConfirmModal from "@/components/admin/OrderConfirmModal";
 import CourierResultCards from "@/components/admin/CourierResultCards";
 
 const statusLabels: Record<string, string> = {
-  pending: "পেন্ডিং", confirmed: "কনফার্মড", processing: "প্রসেসিং",
+  pending: "পেন্ডিং", confirmed: "কনফার্মড", in_review: "ইন-রিভিউ", processing: "প্রসেসিং",
   shipped: "শিপড", delivered: "ডেলিভারড", cancelled: "ক্যান্সেলড",
 };
 
