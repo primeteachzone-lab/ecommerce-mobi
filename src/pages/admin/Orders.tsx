@@ -386,6 +386,13 @@ export default function AdminOrders() {
                                 </Button>
                               )}
                               {order.order_status === "confirmed" && (
+                                <Button variant="ghost" size="icon" className="h-7 w-7 text-amber-500"
+                                  onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: "in_review" })}
+                                  title="ইন-রিভিউতে পাঠান">
+                                  <FileSearch className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
+                              {order.order_status === "in_review" && (
                                 <Button variant="ghost" size="icon" className="h-7 w-7 text-orange-500"
                                   onClick={() => sendToSteadfast(order)} title="Steadfast-এ পাঠান"
                                   disabled={steadfastLoading === order.id}>
