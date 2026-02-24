@@ -128,7 +128,7 @@ export default function AdminOrders() {
         booked_at: new Date().toISOString(),
       };
 
-      await supabase.from("orders").update({ shipping_address: updatedAddress, order_status: "shipped" as any }).eq("id", order.id);
+      await supabase.from("orders").update({ shipping_address: updatedAddress, order_status: "processing" as any }).eq("id", order.id);
       await supabase.from("order_history" as any).insert({
         order_id: order.id, action: "courier_booked",
         details: `Steadfast-এ পাঠানো। ট্র্যাকিং: ${consignment.tracking_code}`, staff_name: "Admin"
