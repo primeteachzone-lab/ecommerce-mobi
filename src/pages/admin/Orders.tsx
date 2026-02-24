@@ -513,7 +513,7 @@ export default function AdminOrders() {
                     );
                   })}
                   {data?.orders.length === 0 && (
-                    <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">কোনো অর্ডার নেই</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">কোনো অর্ডার নেই</TableCell></TableRow>
                   )}
                 </TableBody>
               </Table>

@@ -90,6 +90,15 @@ function StatCard({ title, value, icon: Icon, gradient, subtitle, trend, trendUp
 export default function Dashboard() {
   const navigate = useNavigate();
 
+  const { data: steadfastBalance } = useQuery({
+    queryKey: ["steadfast-balance-dashboard"],
+    queryFn: async () => {
+      const { data } = await supabase.functions.invoke("steadfast-courier", { body: { action: "get_balance" } });
+      return data?.current_balance ?? data?.balance ?? 0;
+    },
+    staleTime: 60000,
+  });
+
   const { data: stats } = useQuery({
     queryKey: ["admin-stats"],
     queryFn: async () => {
@@ -226,13 +235,14 @@ export default function Dashboard() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-4">
         <StatCard title="আজকের অর্ডার" value={stats?.todayOrders ?? 0} icon={ShoppingCart} gradient="from-blue-500 to-cyan-500" />
         <StatCard title="আজকের সেলস" value={`৳${(stats?.todaySales ?? 0).toLocaleString()}`} icon={DollarSign} gradient="from-emerald-500 to-teal-500" />
         <StatCard title="সাপ্তাহিক সেলস" value={`৳${(stats?.weeklySales ?? 0).toLocaleString()}`} icon={TrendingUp} gradient="from-violet-500 to-purple-600" />
         <StatCard title="মাসিক সেলস" value={`৳${(stats?.monthlySales ?? 0).toLocaleString()}`} icon={BarChart3} gradient="from-amber-500 to-orange-500" />
         <StatCard title="মোট প্রোডাক্ট" value={stats?.totalProducts ?? 0} icon={Package} gradient="from-indigo-500 to-blue-600" />
         <StatCard title="লো স্টক" value={stats?.lowStockCount ?? 0} icon={AlertTriangle} gradient="from-red-500 to-rose-600" subtitle="স্টক ৫ এর নিচে" />
+        <StatCard title="কুরিয়ার ব্যালেন্স" value={`৳${Number(steadfastBalance ?? 0).toLocaleString()}`} icon={Truck} gradient="from-teal-500 to-cyan-600" subtitle="Steadfast" />
       </div>
 
       {/* Charts Row */}

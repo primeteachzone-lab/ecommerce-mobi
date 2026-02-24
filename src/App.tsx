@@ -30,6 +30,8 @@ import OrderDetail from "./pages/admin/OrderDetail";
 import AdminInventory from "./pages/admin/Inventory";
 import AdminCoupons from "./pages/admin/Coupons";
 import AdminSettings from "./pages/admin/Settings";
+import AdminFinance from "./pages/admin/Finance";
+import AdminCustomers from "./pages/admin/Customers";
 
 const queryClient = new QueryClient();
 
@@ -65,6 +67,8 @@ const App = () => (
                 <Route path="orders/:id" element={<OrderDetail />} />
                 <Route path="inventory" element={<AdminInventory />} />
                 <Route path="coupons" element={<AdminCoupons />} />
+                <Route path="finance" element={<AdminFinance />} />
+                <Route path="customers" element={<AdminCustomers />} />
                 <Route path="settings" element={<AdminSettings />} />
               </Route>
 
