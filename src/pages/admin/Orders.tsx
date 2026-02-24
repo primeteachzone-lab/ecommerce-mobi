@@ -153,14 +153,15 @@ export default function AdminOrders() {
       if (!trackable.length) { toast({ title: "সিঙ্ক করার মতো অর্ডার নেই" }); return; }
 
       let updated = 0;
-      for (const order of shipped) {
+      for (const order of trackable) {
         const sd = order.shipping_address as any;
         const { data: result } = await supabase.functions.invoke("steadfast-courier", {
           body: { action: "status_by_tracking", tracking_code: sd?.tracking_number },
         });
         const deliveryStatus = result?.delivery_status;
         let newStatus: string | null = null;
-        if (deliveryStatus === "delivered") newStatus = "delivered";
+        if (deliveryStatus === "in_transit" || deliveryStatus === "dispatched") newStatus = "shipped";
+        else if (deliveryStatus === "delivered") newStatus = "delivered";
         else if (deliveryStatus === "cancelled" || deliveryStatus === "cancelled_delivery") newStatus = "cancelled";
 
         if (newStatus && newStatus !== order.order_status) {
