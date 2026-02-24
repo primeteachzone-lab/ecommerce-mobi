@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import {
   LayoutDashboard,
   Package,
@@ -14,6 +16,7 @@ import {
   Clock,
   Truck,
   PackageCheck,
+  AlertTriangle,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
@@ -40,6 +43,7 @@ const orderSubItems = [
   { title: "পেন্ডিং", url: "/admin/orders?status=pending", icon: Clock },
   { title: "শিপড", url: "/admin/orders?status=shipped", icon: Truck },
   { title: "ডেলিভারড", url: "/admin/orders?status=delivered", icon: PackageCheck },
+  { title: "ইনকমপ্লিট", url: "/admin/incomplete-orders", icon: AlertTriangle, showBadge: true },
 ];
 
 const bottomItems = [
@@ -55,6 +59,19 @@ const bottomItems = [
 export default function AdminSidebar() {
   const { signOut, user } = useAuth();
   const [ordersOpen, setOrdersOpen] = useState(true);
+
+  const { data: incompleteCount = 0 } = useQuery({
+    queryKey: ["incomplete-orders-count"],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("incomplete_orders" as any)
+        .select("*", { count: "exact", head: true })
+        .in("status", ["abandoned", "contacted"]);
+      if (error) return 0;
+      return count || 0;
+    },
+    refetchInterval: 60_000,
+  });
 
   const linkClass = "rounded-xl px-3 py-2.5 text-sidebar-foreground/70 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
   const activeClass = "bg-sidebar-accent text-sidebar-accent-foreground font-semibold";
@@ -99,11 +116,16 @@ export default function AdminSidebar() {
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <div className="ml-4 mt-1 space-y-0.5 border-l border-sidebar-border pl-3">
-                      {orderSubItems.map((sub) => (
+                      {orderSubItems.map((sub: any) => (
                         <SidebarMenuButton key={sub.title} asChild>
                           <NavLink to={sub.url} end className="rounded-lg px-2.5 py-2 text-sidebar-foreground/60 transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium">
                             <sub.icon className="mr-2 h-3.5 w-3.5" />
                             <span className="text-xs">{sub.title}</span>
+                            {sub.showBadge && incompleteCount > 0 && (
+                              <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-destructive-foreground">
+                                {incompleteCount}
+                              </span>
+                            )}
                           </NavLink>
                         </SidebarMenuButton>
                       ))}

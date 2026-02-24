@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { type Product, formatPrice } from "@/data/products";
 import { User, Phone, MapPin, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useIncompleteOrder } from "@/hooks/useIncompleteOrder";
 
 interface Props {
   open: boolean;
@@ -32,6 +33,19 @@ const CodOrderModal = ({ open, onOpenChange, product, quantity }: Props) => {
   const [coupon, setCoupon] = useState("");
   const [orderNote, setOrderNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>();
+
+  const { saveIncomplete, markConverted } = useIncompleteOrder({
+    pageSource: "cod_modal",
+    products: [{ name: product.name, id: product.id, price: product.price, quantity, image: product.images[0] }],
+  });
+
+  const debouncedSave = (n: string, p: string) => {
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      saveIncomplete({ name: n, phone: p, formData: { address, shipping } });
+    }, 2000);
+  };
 
   const subtotal = product.price * quantity;
   const deliveryCharge = shippingOptions.find((s) => s.id === shipping)!.price;
@@ -82,6 +96,7 @@ const CodOrderModal = ({ open, onOpenChange, product, quantity }: Props) => {
       });
       if (itemsError) throw itemsError;
 
+      await markConverted(order.id);
       onOpenChange(false);
       toast.success("অর্ডার সফলভাবে সম্পন্ন হয়েছে!");
       navigate(`/order-success/${order.order_number}`, {
@@ -136,7 +151,7 @@ const CodOrderModal = ({ open, onOpenChange, product, quantity }: Props) => {
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="আপনার নাম" className="rounded-xl pl-10" />
+              <Input value={name} onChange={(e) => { setName(e.target.value); debouncedSave(e.target.value, phone); }} placeholder="আপনার নাম" className="rounded-xl pl-10" />
             </div>
           </div>
 
@@ -147,7 +162,7 @@ const CodOrderModal = ({ open, onOpenChange, product, quantity }: Props) => {
             </label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="ফোন নাম্বার" className="rounded-xl pl-10" type="tel" />
+              <Input value={phone} onChange={(e) => { setPhone(e.target.value); debouncedSave(name, e.target.value); }} placeholder="ফোন নাম্বার" className="rounded-xl pl-10" type="tel" />
             </div>
           </div>
 
