@@ -30,9 +30,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarFooter,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const mainItems = [
   { title: "ড্যাশবোর্ড", url: "/admin", icon: LayoutDashboard },
@@ -59,6 +61,8 @@ const bottomItems = [
 export default function AdminSidebar() {
   const { signOut, user } = useAuth();
   const [ordersOpen, setOrdersOpen] = useState(true);
+  const { state } = useSidebar();
+  const collapsed = state === "collapsed";
 
   const { data: incompleteCount = 0 } = useQuery({
     queryKey: ["incomplete-orders-count"],
@@ -76,18 +80,30 @@ export default function AdminSidebar() {
   const linkClass = "rounded-xl px-3 py-2.5 text-sidebar-foreground/70 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
   const activeClass = "bg-sidebar-accent text-sidebar-accent-foreground font-semibold";
 
+  const CollapsedTooltip = ({ children, label }: { children: React.ReactNode; label: string }) => {
+    if (!collapsed) return <>{children}</>;
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
+        <TooltipContent side="right" className="text-xs">{label}</TooltipContent>
+      </Tooltip>
+    );
+  };
+
   return (
-    <Sidebar className="border-r border-sidebar-border">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="px-5 py-5">
+          <SidebarGroupLabel className={collapsed ? "px-2 py-4 justify-center" : "px-5 py-5"}>
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sidebar-primary shadow-gold">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary shadow-gold">
                 <span className="font-display text-base font-extrabold text-sidebar-primary-foreground">G</span>
               </div>
-              <span className="font-display text-base font-extrabold text-sidebar-foreground">
-                Gadget<span className="text-sidebar-primary">Gram</span>
-              </span>
+              {!collapsed && (
+                <span className="font-display text-base font-extrabold text-sidebar-foreground">
+                  Gadget<span className="text-sidebar-primary">Gram</span>
+                </span>
+              )}
             </div>
           </SidebarGroupLabel>
           <SidebarGroupContent className="px-2">
@@ -95,68 +111,88 @@ export default function AdminSidebar() {
               {/* Dashboard */}
               {mainItems.map((item) => (
                 <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton asChild>
-                    <NavLink to={item.url} end className={linkClass} activeClassName={activeClass}>
-                      <item.icon className="mr-2.5 h-4 w-4" />
-                      <span className="text-sm">{item.title}</span>
-                    </NavLink>
-                  </SidebarMenuButton>
+                  <CollapsedTooltip label={item.title}>
+                    <SidebarMenuButton asChild>
+                      <NavLink to={item.url} end className={`${linkClass} ${collapsed ? "justify-center px-0" : ""}`} activeClassName={activeClass}>
+                        <item.icon className={`h-4 w-4 shrink-0 ${collapsed ? "" : "mr-2.5"}`} />
+                        {!collapsed && <span className="text-sm">{item.title}</span>}
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </CollapsedTooltip>
                 </SidebarMenuItem>
               ))}
 
-              {/* Orders collapsible */}
-              <Collapsible open={ordersOpen} onOpenChange={setOrdersOpen}>
+              {/* Orders - collapsible when expanded, just icon when collapsed */}
+              {collapsed ? (
                 <SidebarMenuItem>
-                  <CollapsibleTrigger asChild>
-                    <button className={`flex w-full items-center rounded-xl px-3 py-2.5 text-sm text-sidebar-foreground/70 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground`}>
-                      <ShoppingCart className="mr-2.5 h-4 w-4" />
-                      <span className="flex-1 text-left">অর্ডার</span>
-                      <ChevronDown className={`h-3.5 w-3.5 transition-transform ${ordersOpen ? "rotate-180" : ""}`} />
-                    </button>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent>
-                    <div className="ml-4 mt-1 space-y-0.5 border-l border-sidebar-border pl-3">
-                      {orderSubItems.map((sub: any) => (
-                        <SidebarMenuButton key={sub.title} asChild>
-                          <NavLink to={sub.url} end className="rounded-lg px-2.5 py-2 text-sidebar-foreground/60 transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium">
-                            <sub.icon className="mr-2 h-3.5 w-3.5" />
-                            <span className="text-xs">{sub.title}</span>
-                            {sub.showBadge && incompleteCount > 0 && (
-                              <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-destructive-foreground">
-                                {incompleteCount}
-                              </span>
-                            )}
-                          </NavLink>
-                        </SidebarMenuButton>
-                      ))}
-                    </div>
-                  </CollapsibleContent>
+                  <CollapsedTooltip label="অর্ডার">
+                    <SidebarMenuButton asChild>
+                      <NavLink to="/admin/orders" className={`${linkClass} justify-center px-0`} activeClassName={activeClass}>
+                        <ShoppingCart className="h-4 w-4 shrink-0" />
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </CollapsedTooltip>
                 </SidebarMenuItem>
-              </Collapsible>
+              ) : (
+                <Collapsible open={ordersOpen} onOpenChange={setOrdersOpen}>
+                  <SidebarMenuItem>
+                    <CollapsibleTrigger asChild>
+                      <button className="flex w-full items-center rounded-xl px-3 py-2.5 text-sm text-sidebar-foreground/70 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <ShoppingCart className="mr-2.5 h-4 w-4" />
+                        <span className="flex-1 text-left">অর্ডার</span>
+                        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${ordersOpen ? "rotate-180" : ""}`} />
+                      </button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <div className="ml-4 mt-1 space-y-0.5 border-l border-sidebar-border pl-3">
+                        {orderSubItems.map((sub: any) => (
+                          <SidebarMenuButton key={sub.title} asChild>
+                            <NavLink to={sub.url} end className="rounded-lg px-2.5 py-2 text-sidebar-foreground/60 transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium">
+                              <sub.icon className="mr-2 h-3.5 w-3.5" />
+                              <span className="text-xs">{sub.title}</span>
+                              {sub.showBadge && incompleteCount > 0 && (
+                                <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-destructive-foreground">
+                                  {incompleteCount}
+                                </span>
+                              )}
+                            </NavLink>
+                          </SidebarMenuButton>
+                        ))}
+                      </div>
+                    </CollapsibleContent>
+                  </SidebarMenuItem>
+                </Collapsible>
+              )}
 
               {/* Rest */}
               {bottomItems.map((item) => (
                 <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton asChild>
-                    <NavLink to={item.url} end={item.url === "/admin"} className={linkClass} activeClassName={activeClass}>
-                      <item.icon className="mr-2.5 h-4 w-4" />
-                      <span className="text-sm">{item.title}</span>
-                    </NavLink>
-                  </SidebarMenuButton>
+                  <CollapsedTooltip label={item.title}>
+                    <SidebarMenuButton asChild>
+                      <NavLink to={item.url} end={item.url === "/admin"} className={`${linkClass} ${collapsed ? "justify-center px-0" : ""}`} activeClassName={activeClass}>
+                        <item.icon className={`h-4 w-4 shrink-0 ${collapsed ? "" : "mr-2.5"}`} />
+                        {!collapsed && <span className="text-sm">{item.title}</span>}
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </CollapsedTooltip>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4 border-t border-sidebar-border">
-        <div className="rounded-xl bg-sidebar-accent/50 p-3 mb-2">
-          <p className="text-[11px] font-medium text-sidebar-foreground/50 truncate">{user?.email}</p>
-        </div>
-        <Button variant="ghost" size="sm" className="w-full justify-start rounded-xl text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent" onClick={signOut}>
-          <LogOut className="mr-2.5 h-4 w-4" />
-          লগআউট
-        </Button>
+      <SidebarFooter className={`border-t border-sidebar-border ${collapsed ? "p-2" : "p-4"}`}>
+        {!collapsed && (
+          <div className="rounded-xl bg-sidebar-accent/50 p-3 mb-2">
+            <p className="text-[11px] font-medium text-sidebar-foreground/50 truncate">{user?.email}</p>
+          </div>
+        )}
+        <CollapsedTooltip label="লগআউট">
+          <Button variant="ghost" size="sm" className={`w-full rounded-xl text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent ${collapsed ? "justify-center px-0" : "justify-start"}`} onClick={signOut}>
+            <LogOut className={`h-4 w-4 shrink-0 ${collapsed ? "" : "mr-2.5"}`} />
+            {!collapsed && "লগআউট"}
+          </Button>
+        </CollapsedTooltip>
       </SidebarFooter>
     </Sidebar>
   );
