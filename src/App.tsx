@@ -7,6 +7,7 @@ import { CartProvider } from "@/context/CartContext";
 import { CompareProvider } from "@/context/CompareContext";
 import CartSidebar from "@/components/CartSidebar";
 import CompareBar from "@/components/CompareBar";
+import FBPixelProvider from "@/components/FBPixelProvider";
 import Index from "./pages/Index";
 import ProductDetail from "./pages/ProductDetail";
 import Checkout from "./pages/Checkout";
@@ -43,6 +44,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
+            <FBPixelProvider />
             <CartSidebar />
             <CompareBar />
             <Routes>

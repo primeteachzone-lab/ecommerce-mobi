@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { type Product } from "@/data/products";
+import { trackAddToCart } from "@/lib/fbpixel";
 
 export interface CartItem {
   product: Product;
@@ -53,6 +54,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       return [...prev, { product, quantity: Math.min(quantity, product.stock) }];
     });
     setIsOpen(true);
+    trackAddToCart({ id: product.id, name: product.name, category: product.category, price: product.price });
   };
 
   const removeFromCart = (productId: string) => {
