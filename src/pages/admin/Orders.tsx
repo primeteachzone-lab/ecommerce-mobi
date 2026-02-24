@@ -147,8 +147,10 @@ export default function AdminOrders() {
   const syncAllShipped = async () => {
     setSyncingAll(true);
     try {
-      const shipped = data?.orders.filter((o: any) => o.order_status === "shipped" && (o.shipping_address as any)?.tracking_number) || [];
-      if (!shipped.length) { toast({ title: "সিঙ্ক করার মতো শিপড অর্ডার নেই" }); return; }
+      const trackable = data?.orders.filter((o: any) => 
+        (o.order_status === "processing" || o.order_status === "shipped") && (o.shipping_address as any)?.tracking_number
+      ) || [];
+      if (!trackable.length) { toast({ title: "সিঙ্ক করার মতো অর্ডার নেই" }); return; }
 
       let updated = 0;
       for (const order of shipped) {
