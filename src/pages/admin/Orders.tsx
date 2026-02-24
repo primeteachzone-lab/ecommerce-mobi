@@ -44,6 +44,7 @@ const statusIcons: Record<string, React.ReactNode> = {
   all: <ShoppingCart className="h-3.5 w-3.5" />,
   pending: <Clock className="h-3.5 w-3.5" />,
   confirmed: <CheckCircle className="h-3.5 w-3.5" />,
+  in_review: <FileSearch className="h-3.5 w-3.5" />,
   processing: <Package className="h-3.5 w-3.5" />,
   shipped: <Truck className="h-3.5 w-3.5" />,
   delivered: <PackageCheck className="h-3.5 w-3.5" />,
