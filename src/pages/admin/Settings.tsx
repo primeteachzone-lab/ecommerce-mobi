@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,9 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2, Save, Store, Truck, CreditCard, Settings2, BarChart3 } from "lucide-react";
+import { Loader2, Save, Store, Truck, CreditCard, Settings2, BarChart3, CheckCircle2, XCircle, RefreshCw, Send } from "lucide-react";
 
 interface StoreInfo {
   name: string; phone: string; email: string; address: string; logo_url: string;
@@ -276,6 +278,86 @@ export default function AdminSettings() {
           </Button>
         </CardContent>
       </Card>
+
+      {/* Facebook CAPI Status */}
+      <FacebookCAPIStatus />
     </div>
+  );
+}
+
+function FacebookCAPIStatus() {
+  const { data: capiLogs = [], isLoading } = useQuery({
+    queryKey: ["fb-capi-logs"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("order_history")
+        .select("*")
+        .eq("action", "fb_capi_sent")
+        .order("created_at", { ascending: false })
+        .limit(10);
+      return data || [];
+    },
+  });
+
+  const successCount = capiLogs.filter((l: any) => l.details?.includes("সফলভাবে")).length;
+  const failCount = capiLogs.filter((l: any) => l.details?.includes("ব্যর্থ")).length;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base flex items-center gap-2">
+          <Send className="h-4 w-4" /> Facebook Conversions API স্ট্যাটাস
+        </CardTitle>
+        <CardDescription>সার্ভার-সাইডে পাঠানো Purchase ইভেন্টগুলোর লগ</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-3">
+          <div className="rounded-lg border p-3 text-center">
+            <p className="text-2xl font-extrabold">{capiLogs.length}</p>
+            <p className="text-xs text-muted-foreground">মোট পাঠানো</p>
+          </div>
+          <div className="rounded-lg border p-3 text-center">
+            <p className="text-2xl font-extrabold text-green-600">{successCount}</p>
+            <p className="text-xs text-muted-foreground">সফল</p>
+          </div>
+          <div className="rounded-lg border p-3 text-center">
+            <p className="text-2xl font-extrabold text-destructive">{failCount}</p>
+            <p className="text-xs text-muted-foreground">ব্যর্থ</p>
+          </div>
+        </div>
+
+        {/* Recent logs */}
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">লোড হচ্ছে...</p>
+        ) : capiLogs.length === 0 ? (
+          <p className="text-sm text-muted-foreground">এখনো কোনো CAPI ইভেন্ট পাঠানো হয়নি</p>
+        ) : (
+          <div className="space-y-2 max-h-60 overflow-y-auto">
+            {capiLogs.map((log: any) => {
+              const isSuccess = log.details?.includes("সফলভাবে");
+              return (
+                <div key={log.id} className="flex items-start gap-2 rounded-lg border p-2.5 text-xs">
+                  {isSuccess ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-green-500 mt-0.5" />
+                  ) : (
+                    <XCircle className="h-4 w-4 shrink-0 text-destructive mt-0.5" />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-foreground truncate">{log.details}</p>
+                    <p className="text-muted-foreground mt-0.5">
+                      {new Date(log.created_at).toLocaleString("bn-BD")}
+                    </p>
+                  </div>
+                  <Badge variant={isSuccess ? "default" : "destructive"} className="text-[10px] shrink-0">
+                    {isSuccess ? "সফল" : "ব্যর্থ"}
+                  </Badge>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
