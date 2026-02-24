@@ -188,7 +188,73 @@ export default function AdminOrders() {
       setSyncingAll(false);
     }
   };
-  const { data: allOrders } = useQuery({
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  const inReviewOrders = data?.orders.filter((o: any) => o.order_status === "in_review") || [];
+  const selectedOrders = data?.orders.filter((o: any) => selectedIds.has(o.id)) || [];
+  const selectedTotal = selectedOrders.reduce((s: number, o: any) => s + Number(o.total_amount), 0);
+
+  const bulkSendToSteadfast = async () => {
+    if (!selectedOrders.length) return;
+    setBulkLoading(true);
+    try {
+      const bulkData = selectedOrders.map((o: any) => {
+        const sd = typeof o.shipping_address === "object" ? o.shipping_address : {};
+        return {
+          invoice: o.order_number,
+          recipient_name: o.customer_name,
+          recipient_phone: o.customer_phone,
+          recipient_address: sd?.address || sd?.city || sd?.area || "",
+          cod_amount: Number(o.total_amount),
+          note: o.notes || "",
+        };
+      });
+      const { data: result, error } = await supabase.functions.invoke("steadfast-courier", {
+        body: { action: "bulk_create", orders: bulkData },
+      });
+      if (error) throw error;
+
+      // Update each order status
+      for (const order of selectedOrders) {
+        await supabase.from("orders").update({ order_status: "processing" as any }).eq("id", order.id);
+        await supabase.from("order_history" as any).insert({
+          order_id: order.id, action: "bulk_courier_booked",
+          details: `বাল্ক শিপিং দিয়ে Steadfast-এ পাঠানো`, staff_name: "Admin"
+        });
+      }
+
+      toast({ title: "✅ বাল্ক শিপিং সফল!", description: `${selectedOrders.length}টি অর্ডার পাঠানো হয়েছে` });
+      setSelectedIds(new Set());
+      qc.invalidateQueries({ queryKey: ["admin-orders"] });
+      qc.invalidateQueries({ queryKey: ["admin-orders-stats"] });
+    } catch (e: any) {
+      toast({ title: "বাল্ক শিপিং ব্যর্থ", description: e.message, variant: "destructive" });
+    } finally {
+      setBulkLoading(false);
+    }
+  };
+
+  const exportCSV = () => {
+    const orders = data?.orders;
+    if (!orders?.length) return;
+    const header = "অর্ডার,কাস্টমার,ফোন,টোটাল,স্ট্যাটাস,তারিখ\n";
+    const rows = orders.map((o: any) =>
+      `${o.order_number},${o.customer_name},${o.customer_phone},${o.total_amount},${o.order_status},${new Date(o.created_at).toLocaleDateString("bn-BD")}`
+    ).join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "orders.csv"; a.click();
+    URL.revokeObjectURL(url);
+  };
+
     queryKey: ["admin-orders-stats"],
     queryFn: async () => {
       const today = new Date();
