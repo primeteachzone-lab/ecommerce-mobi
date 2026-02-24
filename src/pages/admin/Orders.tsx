@@ -328,13 +328,23 @@ export default function AdminOrders() {
   const { data, isLoading } = useQuery({
     queryKey: ["admin-orders", search, statusFilter, page],
     queryFn: async () => {
-      let q = supabase.from("orders").select("*", { count: "exact" })
+      let q = supabase.from("orders").select("*, order_items(product_name, quantity, product_id)", { count: "exact" })
         .order("created_at", { ascending: false })
         .range(page * pageSize, (page + 1) * pageSize - 1);
       if (search) q = q.or(`order_number.ilike.%${search}%,customer_name.ilike.%${search}%,customer_phone.ilike.%${search}%`);
       if (statusFilter !== "all") q = q.eq("order_status", statusFilter as any);
       const { data, count } = await q;
-      return { orders: data || [], total: count || 0 };
+
+      // Fetch product images for the items
+      const productIds = new Set<string>();
+      (data || []).forEach((o: any) => o.order_items?.forEach((i: any) => { if (i.product_id) productIds.add(i.product_id); }));
+      let productImages: Record<string, string> = {};
+      if (productIds.size > 0) {
+        const { data: products } = await supabase.from("products").select("id, images").in("id", Array.from(productIds));
+        products?.forEach((p: any) => { if (p.images?.[0]) productImages[p.id] = p.images[0]; });
+      }
+
+      return { orders: data || [], total: count || 0, productImages };
     },
   });
 
@@ -479,7 +489,30 @@ export default function AdminOrders() {
                               </div>
                             )}
                           </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">—</TableCell>
+                          <TableCell>
+                            {(() => {
+                              const orderItems = (order as any).order_items || [];
+                              if (!orderItems.length) return <span className="text-xs text-muted-foreground">—</span>;
+                              const first = orderItems[0];
+                              const img = first.product_id ? data?.productImages?.[first.product_id] : null;
+                              const totalQty = orderItems.reduce((s: number, i: any) => s + i.quantity, 0);
+                              return (
+                                <div className="flex items-center gap-2">
+                                  {img ? (
+                                    <img src={img} alt="" className="w-8 h-8 rounded object-cover border" />
+                                  ) : (
+                                    <div className="w-8 h-8 rounded bg-muted flex items-center justify-center text-xs">📦</div>
+                                  )}
+                                  <div>
+                                    <p className="text-xs font-medium leading-tight line-clamp-1">{first.product_name}</p>
+                                    <p className="text-[10px] text-muted-foreground">
+                                      {totalQty}টি{orderItems.length > 1 ? ` · ${orderItems.length} আইটেম` : ""}
+                                    </p>
+                                  </div>
+                                </div>
+                              );
+                            })()}
+                          </TableCell>
                           <TableCell className="font-semibold">৳{Number(order.total_amount).toLocaleString()}</TableCell>
                           <TableCell>
                             <Badge className={statusColors[order.order_status] || ""} variant="outline">
