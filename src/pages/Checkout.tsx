@@ -94,10 +94,11 @@ const Checkout = () => {
       const { data: order, error: orderError } = await supabase
         .from("orders")
         .insert({
-          order_number: "", // trigger will override
+          order_number: "",
           customer_name: form.name,
           customer_phone: form.phone,
           customer_email: form.email || null,
+          user_id: user?.id || null,
           shipping_address: {
             division: form.division,
             district: form.district,
