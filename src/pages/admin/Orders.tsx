@@ -33,6 +33,7 @@ const statusColors: Record<string, string> = {
 const statusDotColors: Record<string, string> = {
   pending: "bg-red-500",
   confirmed: "bg-blue-500",
+  in_review: "bg-amber-500",
   processing: "bg-purple-500",
   shipped: "bg-indigo-700",
   delivered: "bg-green-500",
