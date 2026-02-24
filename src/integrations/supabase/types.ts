@@ -106,6 +106,65 @@ export type Database = {
         }
         Relationships: []
       }
+      incomplete_orders: {
+        Row: {
+          converted_order_id: string | null
+          created_at: string
+          customer_email: string | null
+          customer_name: string | null
+          customer_phone: string | null
+          form_data: Json | null
+          id: string
+          ip_address: string | null
+          notes: string | null
+          page_source: string | null
+          product_info: Json | null
+          session_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          converted_order_id?: string | null
+          created_at?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          form_data?: Json | null
+          id?: string
+          ip_address?: string | null
+          notes?: string | null
+          page_source?: string | null
+          product_info?: Json | null
+          session_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          converted_order_id?: string | null
+          created_at?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          form_data?: Json | null
+          id?: string
+          ip_address?: string | null
+          notes?: string | null
+          page_source?: string | null
+          product_info?: Json | null
+          session_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incomplete_orders_converted_order_id_fkey"
+            columns: ["converted_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inventory_log: {
         Row: {
           created_at: string | null
