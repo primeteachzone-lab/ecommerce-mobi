@@ -9,8 +9,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
+} from "@/components/ui/alert-dialog";
+import {
   Search, Eye, Truck, Loader2, Phone, MessageCircle, CheckCircle, ShoppingCart, Clock, PackageCheck, Ban, Package,
-  ChevronDown, ChevronUp, Zap, RefreshCw, FileSearch, Download, Rocket
+  ChevronDown, ChevronUp, Zap, RefreshCw, FileSearch, Download, Rocket, Pencil, Trash2, XCircle, RotateCcw, MapPin
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import OrderConfirmModal from "@/components/admin/OrderConfirmModal";
@@ -69,6 +73,7 @@ export default function AdminOrders() {
   const [syncingAll, setSyncingAll] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkLoading, setBulkLoading] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<any>(null);
   const pageSize = 20;
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -243,6 +248,27 @@ export default function AdminOrders() {
     }
   };
 
+  const deleteOrder = async (order: any) => {
+    try {
+      await supabase.from("order_items").delete().eq("order_id", order.id);
+      await supabase.from("order_notes").delete().eq("order_id", order.id);
+      await supabase.from("order_history").delete().eq("order_id", order.id);
+      const { error } = await supabase.from("orders").delete().eq("id", order.id);
+      if (error) throw error;
+      toast({ title: "🗑️ অর্ডার ডিলিট হয়েছে" });
+      qc.invalidateQueries({ queryKey: ["admin-orders"] });
+      qc.invalidateQueries({ queryKey: ["admin-orders-stats"] });
+    } catch (e: any) {
+      toast({ title: "ডিলিট ব্যর্থ", description: e.message, variant: "destructive" });
+    } finally {
+      setDeleteTarget(null);
+    }
+  };
+
+  const restoreOrder = (orderId: string) => {
+    updateStatusMutation.mutate({ orderId, status: "pending", note: "রিস্টোর করা হয়েছে" });
+  };
+
   const exportCSV = () => {
     const orders = data?.orders;
     if (!orders?.length) return;
@@ -410,6 +436,7 @@ export default function AdminOrders() {
                     <TableHead>অর্ডার</TableHead>
                     <TableHead>কাস্টমার</TableHead>
                     <TableHead>ফোন</TableHead>
+                    <TableHead>প্রোডাক্ট</TableHead>
                     <TableHead>টোটাল</TableHead>
                     <TableHead>স্ট্যাটাস</TableHead>
                     <TableHead>অ্যাকশন</TableHead>
@@ -452,6 +479,7 @@ export default function AdminOrders() {
                               </div>
                             )}
                           </TableCell>
+                          <TableCell className="text-xs text-muted-foreground">—</TableCell>
                           <TableCell className="font-semibold">৳{Number(order.total_amount).toLocaleString()}</TableCell>
                           <TableCell>
                             <Badge className={statusColors[order.order_status] || ""} variant="outline">
@@ -469,47 +497,114 @@ export default function AdminOrders() {
                             )}
                           </TableCell>
                           <TableCell>
-                            <div className="flex items-center gap-1">
-                              <a href={`tel:${order.customer_phone}`} title="কল করুন">
+                            <div className="flex items-center gap-0.5 flex-wrap">
+                              {/* Status-specific primary actions */}
+                              {order.order_status === "pending" && (
+                                <>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-primary"
+                                    onClick={() => setConfirmOrder(order)} title="কনফার্ম">
+                                    <CheckCircle className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500"
+                                    onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: "cancelled" })} title="ক্যান্সেল">
+                                    <XCircle className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7"
+                                    onClick={() => navigate(`/admin/orders/${order.id}`)} title="এডিট">
+                                    <Pencil className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive"
+                                    onClick={() => setDeleteTarget(order)} title="ডিলিট">
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </Button>
+                                </>
+                              )}
+                              {order.order_status === "confirmed" && (
+                                <>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-orange-500"
+                                    onClick={() => sendToSteadfast(order)} title="Steadfast-এ পাঠান"
+                                    disabled={steadfastLoading === order.id}>
+                                    {steadfastLoading === order.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Zap className="h-3.5 w-3.5" />}
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7"
+                                    onClick={() => navigate(`/admin/orders/${order.id}`)} title="এডিট">
+                                    <Pencil className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500"
+                                    onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: "cancelled" })} title="ক্যান্সেল">
+                                    <XCircle className="h-3.5 w-3.5" />
+                                  </Button>
+                                </>
+                              )}
+                              {order.order_status === "in_review" && (
+                                <>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-orange-500"
+                                    onClick={() => sendToSteadfast(order)} title="Steadfast-এ পাঠান"
+                                    disabled={steadfastLoading === order.id}>
+                                    {steadfastLoading === order.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Zap className="h-3.5 w-3.5" />}
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7"
+                                    onClick={() => navigate(`/admin/orders/${order.id}`)} title="এডিট">
+                                    <Pencil className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500"
+                                    onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: "cancelled" })} title="ক্যান্সেল">
+                                    <XCircle className="h-3.5 w-3.5" />
+                                  </Button>
+                                </>
+                              )}
+                              {(order.order_status === "processing" || order.order_status === "shipped") && (
+                                <>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-indigo-600"
+                                    onClick={() => navigate(`/admin/orders/${order.id}`)} title="ট্র্যাক">
+                                    <MapPin className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7"
+                                    onClick={() => navigate(`/admin/orders/${order.id}`)} title="এডিট">
+                                    <Pencil className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500"
+                                    onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: "cancelled" })} title="ক্যান্সেল">
+                                    <XCircle className="h-3.5 w-3.5" />
+                                  </Button>
+                                </>
+                              )}
+                              {order.order_status === "delivered" && (
+                                <>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7"
+                                    onClick={() => navigate(`/admin/orders/${order.id}`)} title="ভিউ">
+                                    <Eye className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-500"
+                                    onClick={() => restoreOrder(order.id)} title="রিস্টোর">
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                  </Button>
+                                </>
+                              )}
+                              {order.order_status === "cancelled" && (
+                                <>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-500"
+                                    onClick={() => restoreOrder(order.id)} title="রিস্টোর">
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive"
+                                    onClick={() => setDeleteTarget(order)} title="ডিলিট">
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </Button>
+                                </>
+                              )}
+                              {/* Common quick contact */}
+                              <a href={`tel:${order.customer_phone}`} title="কল">
                                 <Button variant="ghost" size="icon" className="h-7 w-7 text-green-600">
                                   <Phone className="h-3.5 w-3.5" />
                                 </Button>
                               </a>
-                              <a href={`https://wa.me/88${order.customer_phone.replace(/^0/, "")}`} target="_blank" rel="noopener noreferrer" title="WhatsApp">
-                                <Button variant="ghost" size="icon" className="h-7 w-7 text-green-500">
-                                  <MessageCircle className="h-3.5 w-3.5" />
-                                </Button>
-                              </a>
-                              {order.order_status === "pending" && (
-                                <Button variant="ghost" size="icon" className="h-7 w-7 text-primary"
-                                  onClick={() => setConfirmOrder(order)} title="কুইক কনফার্ম">
-                                  <CheckCircle className="h-3.5 w-3.5" />
-                                </Button>
-                              )}
-                              {order.order_status === "confirmed" && (
-                                <Button variant="ghost" size="icon" className="h-7 w-7 text-amber-500"
-                                  onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: "in_review" })}
-                                  title="ইন-রিভিউতে পাঠান">
-                                  <FileSearch className="h-3.5 w-3.5" />
-                                </Button>
-                              )}
-                              {order.order_status === "in_review" && (
-                                <Button variant="ghost" size="icon" className="h-7 w-7 text-orange-500"
-                                  onClick={() => sendToSteadfast(order)} title="Steadfast-এ পাঠান"
-                                  disabled={steadfastLoading === order.id}>
-                                  {steadfastLoading === order.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Zap className="h-3.5 w-3.5" />}
-                                </Button>
-                              )}
-                              <Button variant="ghost" size="icon" className="h-7 w-7"
-                                onClick={() => navigate(`/admin/orders/${order.id}`)}>
-                                <Eye className="h-3.5 w-3.5" />
-                              </Button>
                             </div>
                           </TableCell>
                         </TableRow>
                         {expandedCourier === order.id && courierResults[order.customer_phone] && (
                           <TableRow>
-                            <TableCell colSpan={8} className="bg-muted/20 p-4">
+                            <TableCell colSpan={9} className="bg-muted/20 p-4">
                               <CourierResultCards data={courierResults[order.customer_phone]} />
                             </TableCell>
                           </TableRow>
@@ -518,7 +613,7 @@ export default function AdminOrders() {
                     );
                   })}
                   {data?.orders.length === 0 && (
-                    <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">কোনো অর্ডার নেই</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">কোনো অর্ডার নেই</TableCell></TableRow>
                   )}
                 </TableBody>
               </Table>
@@ -561,12 +656,31 @@ export default function AdminOrders() {
         onCancel={(note) => updateStatusMutation.mutate({ orderId: confirmOrder.id, status: "cancelled", note })}
         onHold={(note) => {
           if (note) {
-            supabase.from("order_notes" as any).insert({ order_id: confirmOrder.id, note: `অন হোল্ড: ${note}`, staff_name: "Admin" });
+            supabase.from("order_notes").insert({ order_id: confirmOrder.id, note: `অন হোল্ড: ${note}`, staff_name: "Admin" });
           }
           toast({ title: "অন হোল্ড নোট সেভ হয়েছে" });
           setConfirmOrder(null);
         }}
       />
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>অর্ডার ডিলিট করুন?</AlertDialogTitle>
+            <AlertDialogDescription>
+              অর্ডার <strong>{deleteTarget?.order_number}</strong> এবং এর সাথে সম্পর্কিত সমস্ত ডাটা স্থায়ীভাবে মুছে যাবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>বাতিল</AlertDialogCancel>
+            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => deleteTarget && deleteOrder(deleteTarget)}>
+              🗑️ ডিলিট করুন
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
