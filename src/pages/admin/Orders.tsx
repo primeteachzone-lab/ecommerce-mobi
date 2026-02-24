@@ -255,6 +255,7 @@ export default function AdminOrders() {
     URL.revokeObjectURL(url);
   };
 
+  const { data: allOrders } = useQuery({
     queryKey: ["admin-orders-stats"],
     queryFn: async () => {
       const today = new Date();
