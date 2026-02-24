@@ -389,6 +389,18 @@ export default function AdminOrders() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-8">
+                      <Checkbox
+                        checked={inReviewOrders.length > 0 && inReviewOrders.every((o: any) => selectedIds.has(o.id))}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSelectedIds(new Set(inReviewOrders.map((o: any) => o.id)));
+                          } else {
+                            setSelectedIds(new Set());
+                          }
+                        }}
+                      />
+                    </TableHead>
                     <TableHead className="w-6"></TableHead>
                     <TableHead>অর্ডার</TableHead>
                     <TableHead>কাস্টমার</TableHead>
@@ -404,6 +416,11 @@ export default function AdminOrders() {
                     return (
                       <Fragment key={order.id}>
                         <TableRow>
+                          <TableCell className="pr-0">
+                            {order.order_status === "in_review" ? (
+                              <Checkbox checked={selectedIds.has(order.id)} onCheckedChange={() => toggleSelect(order.id)} />
+                            ) : <div className="w-4" />}
+                          </TableCell>
                           <TableCell className="pr-0">
                             <div className={`w-2.5 h-2.5 rounded-full ${statusDotColors[order.order_status] || "bg-gray-400"}`} />
                           </TableCell>
