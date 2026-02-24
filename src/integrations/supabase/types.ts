@@ -432,6 +432,7 @@ export type Database = {
       order_status:
         | "pending"
         | "confirmed"
+        | "in_review"
         | "processing"
         | "shipped"
         | "delivered"
@@ -578,6 +579,7 @@ export const Constants = {
       order_status: [
         "pending",
         "confirmed",
+        "in_review",
         "processing",
         "shipped",
         "delivered",

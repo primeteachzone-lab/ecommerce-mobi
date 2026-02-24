@@ -15,13 +15,14 @@ import OrderDeliveryTab from "@/components/admin/order-tabs/DeliveryTab";
 import OrderHistoryTab from "@/components/admin/order-tabs/HistoryTab";
 
 const statusLabels: Record<string, string> = {
-  pending: "পেন্ডিং", confirmed: "কনফার্মড", processing: "প্রসেসিং",
+  pending: "পেন্ডিং", confirmed: "কনফার্মড", in_review: "ইন-রিভিউ", processing: "প্রসেসিং",
   shipped: "শিপড", delivered: "ডেলিভারড", cancelled: "ক্যান্সেলড",
 };
 
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800",
   confirmed: "bg-blue-100 text-blue-800",
+  in_review: "bg-amber-100 text-amber-800",
   processing: "bg-purple-100 text-purple-800",
   shipped: "bg-indigo-100 text-indigo-800",
   delivered: "bg-green-100 text-green-800",

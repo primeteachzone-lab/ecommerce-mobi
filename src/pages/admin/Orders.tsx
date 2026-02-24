@@ -9,20 +9,21 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useNavigate } from "react-router-dom";
 import {
   Search, Eye, Truck, Loader2, Phone, MessageCircle, CheckCircle, ShoppingCart, Clock, PackageCheck, Ban, Package,
-  ChevronDown, ChevronUp, Zap, RefreshCw
+  ChevronDown, ChevronUp, Zap, RefreshCw, FileSearch
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import OrderConfirmModal from "@/components/admin/OrderConfirmModal";
 import CourierResultCards from "@/components/admin/CourierResultCards";
 
 const statusLabels: Record<string, string> = {
-  pending: "পেন্ডিং", confirmed: "কনফার্মড", processing: "প্রসেসিং",
+  pending: "পেন্ডিং", confirmed: "কনফার্মড", in_review: "ইন-রিভিউ", processing: "প্রসেসিং",
   shipped: "শিপড", delivered: "ডেলিভারড", cancelled: "ক্যান্সেলড",
 };
 
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800",
   confirmed: "bg-blue-100 text-blue-800",
+  in_review: "bg-amber-100 text-amber-800",
   processing: "bg-purple-100 text-purple-800",
   shipped: "bg-indigo-100 text-indigo-800",
   delivered: "bg-green-100 text-green-800",
@@ -32,6 +33,7 @@ const statusColors: Record<string, string> = {
 const statusDotColors: Record<string, string> = {
   pending: "bg-red-500",
   confirmed: "bg-blue-500",
+  in_review: "bg-amber-500",
   processing: "bg-purple-500",
   shipped: "bg-indigo-700",
   delivered: "bg-green-500",
@@ -42,6 +44,7 @@ const statusIcons: Record<string, React.ReactNode> = {
   all: <ShoppingCart className="h-3.5 w-3.5" />,
   pending: <Clock className="h-3.5 w-3.5" />,
   confirmed: <CheckCircle className="h-3.5 w-3.5" />,
+  in_review: <FileSearch className="h-3.5 w-3.5" />,
   processing: <Package className="h-3.5 w-3.5" />,
   shipped: <Truck className="h-3.5 w-3.5" />,
   delivered: <PackageCheck className="h-3.5 w-3.5" />,
@@ -125,7 +128,7 @@ export default function AdminOrders() {
         booked_at: new Date().toISOString(),
       };
 
-      await supabase.from("orders").update({ shipping_address: updatedAddress, order_status: "shipped" as any }).eq("id", order.id);
+      await supabase.from("orders").update({ shipping_address: updatedAddress, order_status: "processing" as any }).eq("id", order.id);
       await supabase.from("order_history" as any).insert({
         order_id: order.id, action: "courier_booked",
         details: `Steadfast-এ পাঠানো। ট্র্যাকিং: ${consignment.tracking_code}`, staff_name: "Admin"
@@ -144,18 +147,21 @@ export default function AdminOrders() {
   const syncAllShipped = async () => {
     setSyncingAll(true);
     try {
-      const shipped = data?.orders.filter((o: any) => o.order_status === "shipped" && (o.shipping_address as any)?.tracking_number) || [];
-      if (!shipped.length) { toast({ title: "সিঙ্ক করার মতো শিপড অর্ডার নেই" }); return; }
+      const trackable = data?.orders.filter((o: any) => 
+        (o.order_status === "processing" || o.order_status === "shipped") && (o.shipping_address as any)?.tracking_number
+      ) || [];
+      if (!trackable.length) { toast({ title: "সিঙ্ক করার মতো অর্ডার নেই" }); return; }
 
       let updated = 0;
-      for (const order of shipped) {
+      for (const order of trackable) {
         const sd = order.shipping_address as any;
         const { data: result } = await supabase.functions.invoke("steadfast-courier", {
           body: { action: "status_by_tracking", tracking_code: sd?.tracking_number },
         });
         const deliveryStatus = result?.delivery_status;
         let newStatus: string | null = null;
-        if (deliveryStatus === "delivered") newStatus = "delivered";
+        if (deliveryStatus === "in_transit" || deliveryStatus === "dispatched") newStatus = "shipped";
+        else if (deliveryStatus === "delivered") newStatus = "delivered";
         else if (deliveryStatus === "cancelled" || deliveryStatus === "cancelled_delivery") newStatus = "cancelled";
 
         if (newStatus && newStatus !== order.order_status) {
@@ -267,6 +273,7 @@ export default function AdminOrders() {
           { key: "all", label: "সব", count: allOrders?.length || 0 },
           { key: "pending", label: "পেন্ডিং", count: statusCounts.pending || 0 },
           { key: "confirmed", label: "কনফার্মড", count: statusCounts.confirmed || 0 },
+          { key: "in_review", label: "ইন-রিভিউ", count: statusCounts.in_review || 0 },
           { key: "processing", label: "প্রসেসিং", count: statusCounts.processing || 0 },
           { key: "shipped", label: "শিপড", count: statusCounts.shipped || 0 },
           { key: "delivered", label: "ডেলিভারড", count: statusCounts.delivered || 0 },
@@ -349,7 +356,12 @@ export default function AdminOrders() {
                             <Badge className={statusColors[order.order_status] || ""} variant="outline">
                               {statusLabels[order.order_status] || order.order_status}
                             </Badge>
-                            {(order.shipping_address as any)?.tracking_number && (
+                            {order.order_status === "processing" && (order.shipping_address as any)?.consignment_id && (
+                              <p className="text-[10px] font-mono text-purple-600 mt-0.5">
+                                Parcel Id: #{(order.shipping_address as any).consignment_id}
+                              </p>
+                            )}
+                            {(order.order_status === "shipped" || order.order_status === "delivered") && (order.shipping_address as any)?.tracking_number && (
                               <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
                                 🚚 {(order.shipping_address as any).tracking_number}
                               </p>
@@ -374,6 +386,13 @@ export default function AdminOrders() {
                                 </Button>
                               )}
                               {order.order_status === "confirmed" && (
+                                <Button variant="ghost" size="icon" className="h-7 w-7 text-amber-500"
+                                  onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: "in_review" })}
+                                  title="ইন-রিভিউতে পাঠান">
+                                  <FileSearch className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
+                              {order.order_status === "in_review" && (
                                 <Button variant="ghost" size="icon" className="h-7 w-7 text-orange-500"
                                   onClick={() => sendToSteadfast(order)} title="Steadfast-এ পাঠান"
                                   disabled={steadfastLoading === order.id}>
