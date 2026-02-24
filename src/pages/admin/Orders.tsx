@@ -6,10 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useNavigate } from "react-router-dom";
 import {
   Search, Eye, Truck, Loader2, Phone, MessageCircle, CheckCircle, ShoppingCart, Clock, PackageCheck, Ban, Package,
-  ChevronDown, ChevronUp, Zap, RefreshCw, FileSearch
+  ChevronDown, ChevronUp, Zap, RefreshCw, FileSearch, Download, Rocket
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import OrderConfirmModal from "@/components/admin/OrderConfirmModal";
@@ -61,6 +62,8 @@ export default function AdminOrders() {
   const [courierLoading, setCourierLoading] = useState<string | null>(null);
   const [steadfastLoading, setSteadfastLoading] = useState<string | null>(null);
   const [syncingAll, setSyncingAll] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkLoading, setBulkLoading] = useState(false);
   const pageSize = 20;
   const navigate = useNavigate();
   const { toast } = useToast();
