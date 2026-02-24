@@ -106,6 +106,42 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_profiles: {
+        Row: {
+          created_at: string
+          default_address: Json | null
+          email: string | null
+          full_name: string | null
+          id: string
+          phone: string | null
+          saved_addresses: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          default_address?: Json | null
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          saved_addresses?: Json | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          default_address?: Json | null
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          saved_addresses?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       incomplete_orders: {
         Row: {
           converted_order_id: string | null
@@ -337,6 +373,7 @@ export type Database = {
           subtotal: number | null
           total_amount: number
           updated_at: string | null
+          user_id: string | null
         }
         Insert: {
           created_at?: string | null
@@ -356,6 +393,7 @@ export type Database = {
           subtotal?: number | null
           total_amount?: number
           updated_at?: string | null
+          user_id?: string | null
         }
         Update: {
           created_at?: string | null
@@ -375,6 +413,7 @@ export type Database = {
           subtotal?: number | null
           total_amount?: number
           updated_at?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -485,6 +524,35 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      wishlists: {
+        Row: {
+          created_at: string
+          id: string
+          product_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wishlists_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
