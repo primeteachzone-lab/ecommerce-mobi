@@ -94,9 +94,9 @@ const ProductDetail = () => {
           <div className="pointer-events-none absolute -left-40 bottom-0 h-[400px] w-[400px] rounded-full bg-primary/[0.03] blur-[100px]" />
 
           <div className="container relative">
-            <div className="grid gap-8 lg:grid-cols-5 lg:gap-12">
-              {/* Left Column: Image Gallery (60%) */}
-              <div className="lg:col-span-3">
+            <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
+              {/* Left Column: Image Gallery */}
+              <div>
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -105,7 +105,7 @@ const ProductDetail = () => {
                   {/* Main Image with Zoom */}
                   <div
                     ref={imageRef}
-                    className="group relative aspect-square cursor-crosshair overflow-hidden rounded-3xl border border-border/50 bg-gradient-to-br from-secondary to-secondary/30 shadow-premium-lg"
+                    className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-border/50 bg-gradient-to-br from-secondary to-secondary/30 shadow-premium-lg md:aspect-square md:cursor-crosshair lg:rounded-3xl"
                     onMouseMove={handleMouseMove}
                     onMouseEnter={() => setIsZoomed(true)}
                     onMouseLeave={() => setIsZoomed(false)}
@@ -114,9 +114,9 @@ const ProductDetail = () => {
                       <img
                         src={product.images[selectedImage]}
                         alt={product.name}
-                        className="h-full w-full object-cover transition-transform duration-700"
+                        className="h-full w-full object-contain transition-transform duration-700 md:object-cover"
                         style={
-                          isZoomed
+                          isZoomed && window.innerWidth >= 768
                             ? {
                                 transform: "scale(2)",
                                 transformOrigin: `${mousePos.x}% ${mousePos.y}%`,
@@ -127,7 +127,7 @@ const ProductDetail = () => {
                     </motion.div>
 
                     {/* Zoom indicator */}
-                    <div className="absolute bottom-4 right-4 flex items-center gap-1.5 rounded-full bg-foreground/60 px-3 py-1.5 text-xs font-medium text-background opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100">
+                    <div className="absolute bottom-4 right-4 hidden items-center gap-1.5 rounded-full bg-foreground/60 px-3 py-1.5 text-xs font-medium text-background opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100 md:flex">
                       <ZoomIn className="h-3.5 w-3.5" /> জুম করুন
                     </div>
 
@@ -174,34 +174,28 @@ const ProductDetail = () => {
                   </div>
 
                   {/* Thumbnail Strip */}
-                  <div className="mt-4 flex gap-3">
+                  <div className="mt-3 flex gap-2 md:mt-4 md:gap-3">
                     {product.images.map((img, i) => (
                       <motion.button
                         key={i}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         onClick={() => setSelectedImage(i)}
-                        className={`relative aspect-square w-16 overflow-hidden rounded-xl border-2 transition-all duration-300 md:w-20 ${
+                        className={`relative aspect-square w-14 overflow-hidden rounded-lg border-2 transition-all duration-300 md:w-18 lg:w-20 md:rounded-xl ${
                           selectedImage === i
                             ? "border-accent ring-2 ring-accent/30 shadow-gold"
                             : "border-border/30 opacity-50 hover:opacity-100"
                         }`}
                       >
                         <img src={img} alt={`${product.name} - ${i + 1}`} className="h-full w-full object-cover" />
-                        {selectedImage === i && (
-                          <motion.div
-                            layoutId="thumb-indicator"
-                            className="absolute inset-0 rounded-xl border-2 border-accent"
-                          />
-                        )}
                       </motion.button>
                     ))}
                   </div>
                 </motion.div>
               </div>
 
-              {/* Right Column: Product Info (40%) - Sticky */}
-              <div className="lg:col-span-2">
+              {/* Right Column: Product Info */}
+              <div>
                 <div className="lg:sticky lg:top-24">
                   <motion.div
                     initial={{ opacity: 0, y: 30 }}
