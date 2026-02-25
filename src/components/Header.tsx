@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
-import { Menu, X, ChevronDown, MessageCircle, ShoppingCart, User } from "lucide-react";
+import { Menu, X, ChevronDown, MessageCircle, ShoppingCart, User, Watch, Headphones, BatteryCharging, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { categories, getWhatsAppLink } from "@/data/products";
+import { categories, getWhatsAppLink, products } from "@/data/products";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/context/CartContext";
 import { useCustomer } from "@/context/CustomerContext";
+
+const iconMap: Record<string, React.ElementType> = { Watch, Headphones, BatteryCharging, Home };
 
 const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -19,21 +21,29 @@ const Header = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const getCatCount = (catId: string) => products.filter(p => p.category === catId).length;
+
   return (
     <header className={`sticky top-0 z-40 w-full transition-all duration-500 ${
       scrolled
-        ? "border-b border-border/30 bg-background/90 shadow-premium backdrop-blur-2xl"
+        ? "border-b border-border/20 bg-background/80 shadow-[0_4px_30px_-4px_hsl(var(--primary)/0.08)] backdrop-blur-2xl backdrop-saturate-150"
         : "bg-transparent"
     }`}>
-      <div className="container flex h-16 items-center justify-between md:h-[72px]">
-        {/* Logo */}
+      <div className="container flex h-16 items-center justify-between md:h-[76px]">
+        {/* Logo + Tagline */}
         <a href="/" className="group flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary shadow-premium transition-transform duration-300 group-hover:scale-105">
+          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-primary shadow-premium transition-all duration-300 group-hover:scale-105 group-hover:shadow-gold">
             <span className="font-display text-lg font-extrabold text-accent">G</span>
+            <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-accent/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           </div>
-          <span className="font-display text-xl font-extrabold tracking-tight text-foreground md:text-2xl">
-            Gadget<span className="text-accent">Gram</span>
-          </span>
+          <div className="flex flex-col">
+            <span className="font-display text-xl font-extrabold tracking-tight text-foreground md:text-2xl">
+              Gadget<span className="text-accent">Gram</span>
+            </span>
+            <span className="hidden text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/60 md:block">
+              প্রিমিয়াম গ্যাজেট স্টোর
+            </span>
+          </div>
         </a>
 
         {/* Desktop Nav */}
@@ -45,13 +55,14 @@ const Header = () => {
             <a
               key={item.label}
               href={item.href}
-              className="relative rounded-lg px-4 py-2 text-sm font-medium text-foreground/60 transition-all duration-200 hover:text-foreground after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:w-0 after:-translate-x-1/2 after:rounded-full after:bg-accent after:transition-all hover:after:w-6"
+              className="group relative rounded-lg px-4 py-2 text-sm font-medium text-foreground/60 transition-all duration-200 hover:text-foreground"
             >
               {item.label}
+              <span className="absolute bottom-0 left-1/2 h-0.5 w-0 -translate-x-1/2 rounded-full bg-gradient-to-r from-accent/80 via-accent to-accent/80 transition-all duration-300 group-hover:w-6" />
             </a>
           ))}
           <div className="relative" onMouseEnter={() => setCatOpen(true)} onMouseLeave={() => setCatOpen(false)}>
-            <button className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-foreground/60 transition-colors hover:text-foreground">
+            <button className="group relative flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-foreground/60 transition-colors hover:text-foreground">
               ক্যাটাগরি <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-300 ${catOpen ? "rotate-180" : ""}`} />
             </button>
             <AnimatePresence>
@@ -61,27 +72,39 @@ const Header = () => {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.96 }}
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute left-0 top-full mt-2 w-60 overflow-hidden rounded-2xl border border-border/50 bg-popover/95 p-2 shadow-premium-lg backdrop-blur-xl"
+                  className="absolute left-0 top-full mt-2 w-64 overflow-hidden rounded-2xl border border-border/40 bg-popover/95 p-2 shadow-premium-lg backdrop-blur-xl"
                 >
-                  {categories.map((c) => (
-                    <a key={c.id} href="#products" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-popover-foreground transition-all duration-200 hover:bg-accent/10 hover:text-accent hover:pl-4">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary text-xs font-bold text-muted-foreground">
-                        {c.name.charAt(0)}
-                      </span>
-                      {c.name}
-                    </a>
-                  ))}
+                  {categories.map((c) => {
+                    const Icon = iconMap[c.icon];
+                    const count = getCatCount(c.id);
+                    return (
+                      <a key={c.id} href="#products" className="group/item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-popover-foreground transition-all duration-200 hover:bg-accent/10 hover:pl-4">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary text-muted-foreground transition-all duration-200 group-hover/item:bg-accent/15 group-hover/item:text-accent">
+                          {Icon && <Icon className="h-4 w-4" />}
+                        </span>
+                        <span className="flex-1">{c.name}</span>
+                        <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+                          {count}
+                        </span>
+                      </a>
+                    );
+                  })}
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-          <a href="/blog" className="rounded-lg px-4 py-2 text-sm font-medium text-foreground/60 transition-colors hover:text-foreground">ব্লগ/টিপস</a>
-          <a href="#contact" className="rounded-lg px-4 py-2 text-sm font-medium text-foreground/60 transition-colors hover:text-foreground">যোগাযোগ</a>
+          <a href="/blog" className="group relative rounded-lg px-4 py-2 text-sm font-medium text-foreground/60 transition-colors hover:text-foreground">
+            ব্লগ/টিপস
+            <span className="absolute bottom-0 left-1/2 h-0.5 w-0 -translate-x-1/2 rounded-full bg-gradient-to-r from-accent/80 via-accent to-accent/80 transition-all duration-300 group-hover:w-6" />
+          </a>
+          <a href="#contact" className="group relative rounded-lg px-4 py-2 text-sm font-medium text-foreground/60 transition-colors hover:text-foreground">
+            যোগাযোগ
+            <span className="absolute bottom-0 left-1/2 h-0.5 w-0 -translate-x-1/2 rounded-full bg-gradient-to-r from-accent/80 via-accent to-accent/80 transition-all duration-300 group-hover:w-6" />
+          </a>
         </nav>
 
         {/* CTA + Mobile Toggle */}
-        <div className="flex items-center gap-2">
-          {/* Account */}
+        <div className="flex items-center gap-1.5">
           <a
             href={user ? "/account" : "/login"}
             className="flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 hover:bg-secondary"
@@ -125,9 +148,16 @@ const Header = () => {
               <a href="/products" className="rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground">সমস্ত প্রোডাক্ট</a>
               <div className="pl-2">
                 <p className="px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground/50">ক্যাটাগরি</p>
-                {categories.map((c) => (
-                  <a key={c.id} href="#products" className="block rounded-xl px-4 py-2.5 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground">{c.name}</a>
-                ))}
+                {categories.map((c) => {
+                  const Icon = iconMap[c.icon];
+                  return (
+                    <a key={c.id} href="#products" className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground">
+                      {Icon && <Icon className="h-4 w-4" />}
+                      <span className="flex-1">{c.name}</span>
+                      <span className="text-[10px] font-bold text-muted-foreground/50">{getCatCount(c.id)}</span>
+                    </a>
+                  );
+                })}
               </div>
               <a href="/blog" className="rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground">ব্লগ/টিপস</a>
               <a href={user ? "/account" : "/login"} className="rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground">
