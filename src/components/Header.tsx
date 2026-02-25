@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Menu, X, ChevronDown, MessageCircle, ShoppingCart, User, Watch, Headphones, BatteryCharging, Home, Search, Phone, Mail, Facebook, Instagram, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { categories, getWhatsAppLink, products, PHONE_NUMBER, formatPrice } from "@/data/products";
+import { categories, products, formatPrice } from "@/data/products";
+import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/context/CartContext";
 import { useCustomer } from "@/context/CustomerContext";
@@ -19,6 +20,15 @@ const Header = () => {
   const { totalItems, setIsOpen } = useCart();
   const { user, profile } = useCustomer();
   const navigate = useNavigate();
+  const { data: settings } = useStoreSettings();
+  const contact = settings?.contactInfo;
+  const PHONE_NUMBER = contact?.phone || "+8801XXXXXXXXX";
+  const whatsappNum = contact?.whatsapp || "8801XXXXXXXXX";
+  const contactEmail = contact?.email || "info@gadgetgram.com";
+  const getWhatsAppLink = (name?: string) => {
+    const msg = name ? `হ্যালো, আমি ${name} সম্পর্কে জানতে চাই।` : "হ্যালো, আমি GadgetGram থেকে একটি প্রোডাক্ট সম্পর্কে জানতে চাই।";
+    return `https://wa.me/${whatsappNum}?text=${encodeURIComponent(msg)}`;
+  };
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 60);
@@ -54,8 +64,8 @@ const Header = () => {
             <a href={`tel:${PHONE_NUMBER}`} className="flex items-center gap-1.5 text-primary-foreground/50 transition-colors hover:text-accent">
               <Phone className="h-3 w-3" /> {PHONE_NUMBER}
             </a>
-            <a href="mailto:info@gadgetgram.com" className="flex items-center gap-1.5 text-primary-foreground/50 transition-colors hover:text-accent">
-              <Mail className="h-3 w-3" /> info@gadgetgram.com
+            <a href={`mailto:${contactEmail}`} className="flex items-center gap-1.5 text-primary-foreground/50 transition-colors hover:text-accent">
+              <Mail className="h-3 w-3" /> {contactEmail}
             </a>
           </div>
           <div className="flex items-center gap-4">

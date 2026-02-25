@@ -1,10 +1,14 @@
 import { MessageCircle } from "lucide-react";
-import { getWhatsAppLink } from "@/data/products";
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { useStoreSettings } from "@/hooks/useStoreSettings";
 
 const FloatingWhatsApp = () => {
   const [hovered, setHovered] = useState(false);
+  const { data: settings } = useStoreSettings();
+  const whatsapp = settings?.contactInfo?.whatsapp || "8801XXXXXXXXX";
+
+  const link = `https://wa.me/${whatsapp}?text=${encodeURIComponent("হ্যালো, আমি GadgetGram থেকে একটি প্রোডাক্ট সম্পর্কে জানতে চাই।")}`;
 
   return (
     <motion.div
@@ -15,7 +19,6 @@ const FloatingWhatsApp = () => {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Tooltip */}
       <motion.span
         initial={{ opacity: 0, x: 10 }}
         animate={hovered ? { opacity: 1, x: 0 } : { opacity: 0, x: 10 }}
@@ -25,7 +28,7 @@ const FloatingWhatsApp = () => {
         আমাদের সাথে চ্যাট করুন
       </motion.span>
       <a
-        href={getWhatsAppLink()}
+        href={link}
         target="_blank"
         rel="noopener noreferrer"
         className="flex h-14 w-14 items-center justify-center rounded-full bg-success text-success-foreground shadow-lg animate-pulse-glow transition-transform hover:scale-110 active:scale-95"

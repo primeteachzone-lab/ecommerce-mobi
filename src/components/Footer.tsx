@@ -1,7 +1,12 @@
 import { Phone, Mail, Facebook, Instagram, MapPin, ArrowUpRight, ArrowUp, Banknote, Truck, ShieldCheck } from "lucide-react";
-import { PHONE_NUMBER } from "@/data/products";
+import { useStoreSettings } from "@/hooks/useStoreSettings";
 
 const Footer = () => {
+  const { data: settings } = useStoreSettings();
+  const contact = settings?.contactInfo;
+  const phone = contact?.phone || "+8801XXXXXXXXX";
+  const email = contact?.email || "info@gadgetgram.com";
+  const address = contact?.address || "ঢাকা, বাংলাদেশ";
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
@@ -78,14 +83,14 @@ const Footer = () => {
           <div>
             <h4 className="mb-6 text-[11px] font-bold uppercase tracking-[0.25em] text-accent">যোগাযোগ</h4>
             <div className="space-y-3.5">
-              <a href={`tel:${PHONE_NUMBER}`} className="flex items-center gap-2.5 text-sm text-primary-foreground/50 transition-colors hover:text-accent">
-                <Phone className="h-4 w-4 shrink-0" /> {PHONE_NUMBER}
+              <a href={`tel:${phone}`} className="flex items-center gap-2.5 text-sm text-primary-foreground/50 transition-colors hover:text-accent">
+                <Phone className="h-4 w-4 shrink-0" /> {phone}
               </a>
-              <a href="mailto:info@gadgetgram.com" className="flex items-center gap-2.5 text-sm text-primary-foreground/50 transition-colors hover:text-accent">
-                <Mail className="h-4 w-4 shrink-0" /> info@gadgetgram.com
+              <a href={`mailto:${email}`} className="flex items-center gap-2.5 text-sm text-primary-foreground/50 transition-colors hover:text-accent">
+                <Mail className="h-4 w-4 shrink-0" /> {email}
               </a>
               <div className="flex items-start gap-2.5 text-sm text-primary-foreground/50">
-                <MapPin className="h-4 w-4 shrink-0 mt-0.5" /> ঢাকা, বাংলাদেশ
+                <MapPin className="h-4 w-4 shrink-0 mt-0.5" /> {address}
               </div>
             </div>
 

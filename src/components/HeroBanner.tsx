@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Sparkles, ArrowRight, ArrowDown } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import heroBg from "@/assets/hero-banner.jpg";
-import heroVideo from "@/assets/hero-video.mp4";
+import heroBgFallback from "@/assets/hero-banner.jpg";
+import heroVideoFallback from "@/assets/hero-video.mp4";
+import { useStoreSettings } from "@/hooks/useStoreSettings";
 
 /* ── Animated counter ── */
 const AnimatedCounter = ({ target }: { target: string }) => {
@@ -122,6 +123,11 @@ const ParticleCanvas = () => {
 
 /* ── Hero Banner ── */
 const HeroBanner = () => {
+  const { data: settings } = useStoreSettings();
+  const hero = settings?.heroBanner;
+  const heroBg = hero?.banner_image_url || heroBgFallback;
+  const heroVideo = hero?.banner_video_url || heroVideoFallback;
+
   const sectionRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
 
@@ -224,7 +230,7 @@ const HeroBanner = () => {
             >
               <Sparkles className="relative z-10 h-3.5 w-3.5" />
             </motion.div>
-            <span className="relative z-10">প্রিমিয়াম কালেকশন ২০২৬</span>
+            <span className="relative z-10">{hero?.badge_text || "প্রিমিয়াম কালেকশন ২০২৬"}</span>
           </motion.div>
 
           {/* Heading with staggered letter reveal */}
@@ -234,14 +240,18 @@ const HeroBanner = () => {
             transition={{ delay: 0.4, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="font-display text-5xl font-extrabold leading-[1.05] text-primary-foreground sm:text-6xl md:text-7xl lg:text-[5.5rem]"
           >
-            টেকনোলজির
-            <br />
-            <motion.span
-              className="inline-block bg-gradient-to-r from-accent via-amber-300 to-accent bg-[length:200%_auto] bg-clip-text text-transparent animate-gradient-x"
-              initial={{ backgroundPosition: "0% 50%" }}
-            >
-              নতুন সংজ্ঞা
-            </motion.span>
+            {(hero?.title || "টেকনোলজির নতুন সংজ্ঞা").split("\n").map((line, i) => (
+              <span key={i}>
+                {i === 0 ? line : (
+                  <motion.span
+                    className="inline-block bg-gradient-to-r from-accent via-amber-300 to-accent bg-[length:200%_auto] bg-clip-text text-transparent animate-gradient-x"
+                  >
+                    {line}
+                  </motion.span>
+                )}
+                {i === 0 && <br />}
+              </span>
+            ))}
           </motion.h1>
 
           {/* Decorative line under heading */}
@@ -258,9 +268,7 @@ const HeroBanner = () => {
             transition={{ delay: 0.6, duration: 0.6 }}
             className="mt-7 max-w-lg text-lg font-light leading-relaxed text-primary-foreground/65 md:text-xl"
           >
-            আধুনিক গ্যাজেট যা আপনার লাইফস্টাইলকে সম্পূর্ণ বদলে দেবে।
-            <br className="hidden md:block" />
-            প্রিমিয়াম কোয়ালিটি, বিশ্বস্ত সার্ভিস।
+            {hero?.subtitle || "আধুনিক গ্যাজেট যা আপনার লাইফস্টাইলকে সম্পূর্ণ বদলে দেবে। প্রিমিয়াম কোয়ালিটি, বিশ্বস্ত সার্ভিস।"}
           </motion.p>
 
           <motion.div
@@ -276,7 +284,7 @@ const HeroBanner = () => {
             >
               {/* Button shine effect */}
               <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-              <span className="relative">এক্সপ্লোর করুন</span>
+              <span className="relative">{hero?.cta_text || "এক্সপ্লোর করুন"}</span>
               <ArrowRight className="relative ml-2 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Button>
             <Button
