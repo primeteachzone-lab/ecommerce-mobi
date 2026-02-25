@@ -44,6 +44,7 @@ import AdminFinance from "./pages/admin/Finance";
 import AdminCustomers from "./pages/admin/Customers";
 import IncompleteOrders from "./pages/admin/IncompleteOrders";
 import HomepageManager from "./pages/admin/HomepageManager";
+import OrderControl from "./pages/admin/OrderControl";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -95,6 +96,7 @@ const App = () => (
                 <Route path="settings" element={<AdminSettings />} />
                 <Route path="homepage" element={<HomepageManager />} />
                 <Route path="incomplete-orders" element={<IncompleteOrders />} />
+                <Route path="order-control" element={<OrderControl />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

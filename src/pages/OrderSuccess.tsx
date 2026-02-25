@@ -1,12 +1,14 @@
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { trackPurchase } from "@/lib/fbpixel";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Home, ShoppingBag, MapPin, Phone, User, CreditCard, Truck, Package, Clock } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { CheckCircle, Home, ShoppingBag, MapPin, Phone, User, CreditCard, Truck, Package, Clock, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatPrice } from "@/data/products";
+import { supabase } from "@/integrations/supabase/client";
 
 interface OrderItem {
   name: string;
@@ -32,6 +34,130 @@ interface OrderState {
   subtotal: number;
   deliveryCharge: number;
   total: number;
+}
+
+const statusLabels: Record<string, string> = {
+  pending: "⏳ পেন্ডিং",
+  confirmed: "✅ কনফার্মড",
+  in_review: "🔍 রিভিউতে",
+  processing: "📦 প্রসেসিং",
+  shipped: "🚚 শিপড",
+  delivered: "✔️ ডেলিভারড",
+  cancelled: "❌ ক্যান্সেলড",
+};
+
+function OrderTracker({ orderNumber }: { orderNumber?: string }) {
+  const [searchNum, setSearchNum] = useState(orderNumber || "");
+  const [trackedOrder, setTrackedOrder] = useState<any>(null);
+  const [trackedItems, setTrackedItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [notFound, setNotFound] = useState(false);
+
+  const trackOrder = async (num?: string) => {
+    const target = num || searchNum;
+    if (!target.trim()) return;
+    setLoading(true);
+    setNotFound(false);
+
+    const { data: order } = await supabase
+      .from("orders")
+      .select("*")
+      .eq("order_number", target.trim())
+      .single();
+
+    if (!order) {
+      setNotFound(true);
+      setTrackedOrder(null);
+      setLoading(false);
+      return;
+    }
+
+    const { data: items } = await supabase
+      .from("order_items")
+      .select("*")
+      .eq("order_id", order.id);
+
+    setTrackedOrder(order);
+    setTrackedItems(items || []);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if (orderNumber) trackOrder(orderNumber);
+  }, [orderNumber]);
+
+  return (
+    <div className="mt-8 space-y-4">
+      {/* Search bar */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+        className="rounded-2xl border bg-card p-5"
+      >
+        <h2 className="font-display text-lg font-bold text-card-foreground mb-3">📦 অর্ডার ট্র্যাক করুন</h2>
+        <div className="flex gap-2">
+          <Input
+            value={searchNum}
+            onChange={(e) => setSearchNum(e.target.value)}
+            placeholder="অর্ডার নম্বর দিন (ORD-XXXXXX-XXXX)"
+            className="rounded-xl"
+            onKeyDown={(e) => e.key === "Enter" && trackOrder()}
+          />
+          <Button onClick={() => trackOrder()} disabled={loading} className="rounded-xl">
+            <Search className="h-4 w-4 mr-1" /> ট্র্যাক
+          </Button>
+        </div>
+      </motion.div>
+
+      {notFound && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+          className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-center"
+        >
+          <p className="text-destructive font-medium">অর্ডার পাওয়া যায়নি। অর্ডার নম্বর চেক করুন।</p>
+        </motion.div>
+      )}
+
+      {trackedOrder && (
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+          className="rounded-2xl border bg-card p-5 space-y-4"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">অর্ডার নম্বর</p>
+              <p className="font-mono font-bold">{trackedOrder.order_number}</p>
+            </div>
+            <div className="text-lg font-bold">
+              {statusLabels[trackedOrder.order_status] || trackedOrder.order_status}
+            </div>
+          </div>
+
+          {/* Order items */}
+          <div className="space-y-2 border-t pt-3">
+            {trackedItems.map((item: any) => (
+              <div key={item.id} className="flex justify-between text-sm">
+                <span>{item.product_name} x{item.quantity}</span>
+                <span className="font-semibold">৳{Number(item.total_price).toLocaleString()}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="border-t pt-3 space-y-1">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">ডেলিভারি চার্জ</span>
+              <span>৳{Number(trackedOrder.delivery_charge || 0).toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between font-bold text-base">
+              <span>মোট</span>
+              <span>৳{Number(trackedOrder.total_amount).toLocaleString()}</span>
+            </div>
+          </div>
+
+          <div className="border-t pt-3 text-sm text-muted-foreground">
+            <p>📅 অর্ডার তারিখ: {new Date(trackedOrder.created_at).toLocaleDateString("bn-BD")}</p>
+            <p>👤 {trackedOrder.customer_name} | 📱 {trackedOrder.customer_phone}</p>
+          </div>
+        </motion.div>
+      )}
+    </div>
+  );
 }
 
 const OrderSuccess = () => {
@@ -226,17 +352,8 @@ const OrderSuccess = () => {
               </div>
             </div>
           ) : (
-            /* Fallback when no state (direct URL access) */
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="mt-8 rounded-2xl border bg-card p-6 text-center"
-            >
-              <p className="text-muted-foreground">
-                আমরা শীঘ্রই আপনার সাথে যোগাযোগ করবো। ধন্যবাদ!
-              </p>
-            </motion.div>
+            /* Fallback: Order tracking by order number */
+            <OrderTracker orderNumber={orderNumber} />
           )}
 
           {/* Action Buttons */}
