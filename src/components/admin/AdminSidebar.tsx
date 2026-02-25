@@ -2,21 +2,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  Warehouse,
-  Ticket,
-  Settings,
-  LogOut,
-  FolderTree,
-  DollarSign,
-  Users,
-  ChevronDown,
-  Clock,
-  Truck,
-  PackageCheck,
-  AlertTriangle,
+  LayoutDashboard, Package, ShoppingCart, Warehouse, Ticket, Settings,
+  LogOut, FolderTree, DollarSign, Users, ChevronDown, Clock, Truck,
+  PackageCheck, AlertTriangle, Home,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
@@ -49,6 +37,7 @@ const orderSubItems = [
 ];
 
 const bottomItems = [
+  { title: "হোমপেজ", url: "/admin/homepage", icon: Home },
   { title: "প্রোডাক্ট", url: "/admin/products", icon: Package },
   { title: "ক্যাটাগরি", url: "/admin/categories", icon: FolderTree },
   { title: "ইনভেন্টরি", url: "/admin/inventory", icon: Warehouse },

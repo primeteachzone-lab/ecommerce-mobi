@@ -43,7 +43,7 @@ import AdminSettings from "./pages/admin/Settings";
 import AdminFinance from "./pages/admin/Finance";
 import AdminCustomers from "./pages/admin/Customers";
 import IncompleteOrders from "./pages/admin/IncompleteOrders";
-
+import HomepageManager from "./pages/admin/HomepageManager";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -93,6 +93,7 @@ const App = () => (
                 <Route path="finance" element={<AdminFinance />} />
                 <Route path="customers" element={<AdminCustomers />} />
                 <Route path="settings" element={<AdminSettings />} />
+                <Route path="homepage" element={<HomepageManager />} />
                 <Route path="incomplete-orders" element={<IncompleteOrders />} />
               </Route>
 
