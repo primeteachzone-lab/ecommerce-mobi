@@ -104,11 +104,6 @@ const Header = () => {
               </motion.span>
             )}
           </button>
-          <Button asChild size="sm" className="hidden rounded-full bg-success px-5 font-semibold text-success-foreground shadow-md transition-all duration-300 hover:bg-success/90 hover:shadow-lg hover:scale-[1.02] sm:inline-flex">
-            <a href={getWhatsAppLink()} target="_blank" rel="noopener noreferrer">
-              <MessageCircle className="mr-1.5 h-4 w-4" /> WhatsApp
-            </a>
-          </Button>
           <button className="flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-secondary md:hidden" onClick={() => setMobileOpen(!mobileOpen)}>
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
