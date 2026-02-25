@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   LayoutDashboard, Package, ShoppingCart, Warehouse, Ticket, Settings,
   LogOut, FolderTree, DollarSign, Users, ChevronDown, Clock, Truck,
-  PackageCheck, AlertTriangle, Home,
+  PackageCheck, AlertTriangle, Home, Shield,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
@@ -45,6 +45,7 @@ const bottomItems = [
   { title: "ফাইন্যান্স", url: "/admin/finance", icon: DollarSign },
   { title: "কাস্টমার", url: "/admin/customers", icon: Users },
   { title: "সেটিংস", url: "/admin/settings", icon: Settings },
+  { title: "অর্ডার কন্ট্রোল", url: "/admin/order-control", icon: Shield },
 ];
 
 export default function AdminSidebar() {
