@@ -220,13 +220,18 @@ const ProductDetail = () => {
                       {product.name}
                     </h1>
 
-                    {/* Short Description */}
-                    <p className="font-bengali text-sm leading-relaxed text-muted-foreground md:text-base">
-                      {product.shortDescription}
-                    </p>
+                    {/* Short Description + Full summary */}
+                    <div className="space-y-2">
+                      <p className="font-bengali text-sm font-medium leading-relaxed text-foreground/70 md:text-base">
+                        {product.shortDescription}
+                      </p>
+                      <p className="font-bengali text-xs leading-relaxed text-muted-foreground line-clamp-3 md:text-sm">
+                        {product.fullDescription}
+                      </p>
+                    </div>
 
                     {/* Price Block */}
-                    <div className="rounded-2xl border border-border/50 bg-gradient-to-br from-secondary/50 to-transparent p-5">
+                    <div className="rounded-2xl border border-border/50 bg-gradient-to-br from-secondary/50 to-transparent p-4 md:p-5">
                       <div className="flex items-baseline gap-3">
                         <span className="font-display text-3xl font-extrabold text-foreground md:text-4xl">{formatPrice(product.price)}</span>
                         {product.originalPrice && (
