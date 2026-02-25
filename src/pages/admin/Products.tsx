@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Plus, Trash2, Search } from "lucide-react";
+import { Plus, Trash2, Search, Edit, Eye, Image as ImageIcon, Package } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 
@@ -62,13 +62,60 @@ export default function AdminProducts() {
 
   const totalPages = Math.ceil((data?.total || 0) / pageSize);
 
+  // Stats
+  const activeCount = data?.products.filter((p: any) => p.status === "active").length || 0;
+  const outOfStock = data?.products.filter((p: any) => p.stock_quantity <= 0).length || 0;
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">প্রোডাক্ট ম্যানেজমেন্ট</h1>
+        <div>
+          <h1 className="text-2xl font-bold">📦 প্রোডাক্ট ম্যানেজমেন্ট</h1>
+          <p className="text-sm text-muted-foreground">মোট {data?.total || 0}টি প্রোডাক্ট</p>
+        </div>
         <Button onClick={() => navigate("/admin/products/new")}>
           <Plus className="mr-2 h-4 w-4" /> নতুন প্রোডাক্ট
         </Button>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="p-3">
+          <div className="flex items-center gap-2">
+            <Package className="h-4 w-4 text-primary" />
+            <div>
+              <p className="text-xs text-muted-foreground">মোট</p>
+              <p className="text-lg font-bold">{data?.total || 0}</p>
+            </div>
+          </div>
+        </Card>
+        <Card className="p-3">
+          <div className="flex items-center gap-2">
+            <div className="h-2 w-2 rounded-full bg-green-500" />
+            <div>
+              <p className="text-xs text-muted-foreground">সক্রিয়</p>
+              <p className="text-lg font-bold">{activeCount}</p>
+            </div>
+          </div>
+        </Card>
+        <Card className="p-3">
+          <div className="flex items-center gap-2">
+            <div className="h-2 w-2 rounded-full bg-red-500" />
+            <div>
+              <p className="text-xs text-muted-foreground">স্টক আউট</p>
+              <p className="text-lg font-bold">{outOfStock}</p>
+            </div>
+          </div>
+        </Card>
+        <Card className="p-3">
+          <div className="flex items-center gap-2">
+            <div className="h-2 w-2 rounded-full bg-yellow-500" />
+            <div>
+              <p className="text-xs text-muted-foreground">নির্বাচিত</p>
+              <p className="text-lg font-bold">{selected.length}</p>
+            </div>
+          </div>
+        </Card>
       </div>
 
       <Card>
@@ -89,9 +136,9 @@ export default function AdminProducts() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">সব</SelectItem>
-                <SelectItem value="active">সক্রিয়</SelectItem>
-                <SelectItem value="inactive">নিষ্ক্রিয়</SelectItem>
-                <SelectItem value="draft">ড্রাফট</SelectItem>
+                <SelectItem value="active">🟢 সক্রিয়</SelectItem>
+                <SelectItem value="inactive">🔴 নিষ্ক্রিয়</SelectItem>
+                <SelectItem value="draft">📝 ড্রাফট</SelectItem>
               </SelectContent>
             </Select>
             {selected.length > 0 && (
@@ -112,41 +159,83 @@ export default function AdminProducts() {
                     <TableHead className="w-10">
                       <Checkbox checked={selected.length === (data?.products.length || 0) && selected.length > 0} onCheckedChange={toggleAll} />
                     </TableHead>
+                    <TableHead className="w-14">ছবি</TableHead>
                     <TableHead>প্রোডাক্ট নাম</TableHead>
                     <TableHead>SKU</TableHead>
                     <TableHead>ক্যাটাগরি</TableHead>
                     <TableHead>প্রাইস</TableHead>
                     <TableHead>স্টক</TableHead>
                     <TableHead>স্ট্যাটাস</TableHead>
+                    <TableHead className="w-24">অ্যাকশন</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {data?.products.map((p: any) => (
-                    <TableRow
-                      key={p.id}
-                      className="cursor-pointer"
-                      onClick={() => navigate(`/admin/products/${p.id}`)}
-                    >
+                    <TableRow key={p.id}>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <Checkbox checked={selected.includes(p.id)} onCheckedChange={() => toggleOne(p.id)} />
                       </TableCell>
-                      <TableCell className="font-medium">{p.name}</TableCell>
-                      <TableCell className="font-mono text-xs">{p.sku}</TableCell>
-                      <TableCell>{p.category}</TableCell>
-                      <TableCell>৳{Number(p.regular_price).toLocaleString()}</TableCell>
                       <TableCell>
-                        <Badge variant={p.stock_quantity <= 5 ? "destructive" : "secondary"}>
-                          {p.stock_quantity}
+                        {p.images && p.images.length > 0 ? (
+                          <img src={p.images[0]} className="w-10 h-10 rounded object-cover border" alt={p.name} />
+                        ) : (
+                          <div className="w-10 h-10 rounded border bg-muted flex items-center justify-center">
+                            <ImageIcon className="h-4 w-4 text-muted-foreground" />
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium text-sm">{p.name}</p>
+                          {p.brand && <p className="text-xs text-muted-foreground">{p.brand}</p>}
+                        </div>
+                      </TableCell>
+                      <TableCell className="font-mono text-xs">{p.sku}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="text-xs">{p.category}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          {p.sale_price ? (
+                            <>
+                              <span className="font-semibold">৳{Number(p.sale_price).toLocaleString()}</span>
+                              <span className="text-xs text-muted-foreground line-through ml-1">৳{Number(p.regular_price).toLocaleString()}</span>
+                            </>
+                          ) : (
+                            <span className="font-semibold">৳{Number(p.regular_price).toLocaleString()}</span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={p.stock_quantity <= 0 ? "destructive" : p.stock_quantity <= (p.low_stock_alert || 5) ? "secondary" : "outline"}>
+                          {p.stock_quantity <= 0 ? "স্টক আউট" : `${p.stock_quantity} পিস`}
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={p.status === "active" ? "default" : "outline"}>{p.status}</Badge>
+                        <Badge variant={p.status === "active" ? "default" : "outline"}>
+                          {p.status === "active" ? "🟢 সক্রিয়" : p.status === "draft" ? "📝 ড্রাফট" : "🔴 নিষ্ক্রিয়"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/admin/products/${p.id}`)}>
+                            <Edit className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive"
+                            onClick={() => deleteMutation.mutate([p.id])}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
                   {data?.products.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                         কোনো প্রোডাক্ট নেই
                       </TableCell>
                     </TableRow>
