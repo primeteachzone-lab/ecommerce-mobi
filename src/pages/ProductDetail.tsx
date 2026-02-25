@@ -561,26 +561,26 @@ const ProductDetail = () => {
         )}
 
         {/* Sticky Bottom CTA (Mobile) */}
-        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/50 bg-background/95 p-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur-xl lg:hidden">
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/50 bg-background/95 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur-xl lg:hidden">
           <div className="flex gap-2">
             <Button
-              size="lg"
-              className="flex-1 rounded-xl bg-accent text-sm font-bold text-accent-foreground shadow-md"
+              size="default"
+              className="h-12 flex-1 rounded-xl bg-accent text-xs font-bold text-accent-foreground shadow-md"
               disabled={product.stock === 0}
               onClick={() => {
                 addToCart(product, quantity);
                 toast.success(`${product.name} কার্টে যোগ হয়েছে!`);
               }}
             >
-              <ShoppingCart className="mr-1.5 h-4 w-4" /> কার্টে যোগ করুন
+              <ShoppingCart className="mr-1 h-4 w-4" /> কার্টে যোগ করুন
             </Button>
             <Button
-              size="lg"
-              className="flex-1 rounded-xl bg-success text-sm font-bold text-success-foreground shadow-md"
+              size="default"
+              className="h-12 flex-1 rounded-xl bg-success text-xs font-bold text-success-foreground shadow-md"
               disabled={product.stock === 0}
               onClick={() => setCodModalOpen(true)}
             >
-              <Banknote className="mr-1.5 h-4 w-4" /> ক্যাশ অন ডেলিভারি
+              <Banknote className="mr-1 h-4 w-4" /> ক্যাশ অন ডেলিভারি
             </Button>
           </div>
         </div>
