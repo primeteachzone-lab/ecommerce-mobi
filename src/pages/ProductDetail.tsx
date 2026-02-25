@@ -235,18 +235,18 @@ const ProductDetail = () => {
                       <div className="flex items-baseline gap-3">
                         <span className="font-display text-3xl font-extrabold text-foreground md:text-4xl">{formatPrice(product.price)}</span>
                         {product.originalPrice && (
-                          <span className="text-base text-muted-foreground line-through">{formatPrice(product.originalPrice)}</span>
+                          <>
+                            <span className="text-base text-muted-foreground line-through">{formatPrice(product.originalPrice)}</span>
+                            <span className="rounded-lg bg-destructive/10 px-2.5 py-1 text-xs font-bold text-destructive">
+                              {discount}% ছাড়
+                            </span>
+                          </>
                         )}
                       </div>
                       {discount > 0 && (
-                        <div className="mt-2 flex items-center gap-2">
-                          <span className="rounded-lg bg-destructive/10 px-2.5 py-1 text-xs font-bold text-destructive">
-                            {discount}% ছাড়
-                          </span>
-                          <span className="font-bengali text-xs text-success">
-                            আপনি সাশ্রয় করছেন {formatPrice(product.originalPrice! - product.price)}
-                          </span>
-                        </div>
+                        <p className="mt-2 font-bengali text-xs text-success">
+                          আপনি সাশ্রয় করছেন {formatPrice(product.originalPrice! - product.price)}
+                        </p>
                       )}
                     </div>
 
