@@ -50,6 +50,19 @@ export default function OrderControl() {
     },
   });
 
+  // Fetch recent orders with phone/IP visibility
+  const { data: recentOrders, isLoading: loadingOrders } = useQuery({
+    queryKey: ["order-control-recent-orders"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("orders")
+        .select("id, order_number, customer_name, customer_phone, ip_address, created_at, order_status")
+        .order("created_at", { ascending: false })
+        .limit(30);
+      return data || [];
+    },
+  });
+
   // Save settings mutation
   const saveSettingsMutation = useMutation({
     mutationFn: async (newSettings: any) => {
@@ -106,6 +119,17 @@ export default function OrderControl() {
 
   const blockedPhones = blockedEntities?.filter((b: any) => b.type === "phone") || [];
   const blockedIPs = blockedEntities?.filter((b: any) => b.type === "ip") || [];
+
+  const filteredRecentOrders = recentOrders?.filter((o: any) => {
+    const q = searchBlock.trim();
+    if (!q) return true;
+    return (
+      o.order_number?.includes(q) ||
+      o.customer_name?.includes(q) ||
+      o.customer_phone?.includes(q) ||
+      o.ip_address?.includes(q)
+    );
+  });
 
   return (
     <div className="space-y-6">
@@ -322,6 +346,82 @@ export default function OrderControl() {
                         <TableRow>
                           <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                             কোনো ব্লকড এন্ট্রি নেই
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
+             </Card>
+
+            {/* Recent Orders View */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">সাম্প্রতিক অর্ডার (ফোন + IP)</CardTitle>
+                <CardDescription>
+                  IP ব্লক কাজ করতে অর্ডারে IP থাকা জরুরি। এখানে সরাসরি অর্ডারের ফোন/IP দেখে ব্লক করতে পারবেন।
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {loadingOrders ? (
+                  <p className="text-center py-8 text-muted-foreground">অর্ডার লোড হচ্ছে...</p>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>অর্ডার</TableHead>
+                        <TableHead>কাস্টমার</TableHead>
+                        <TableHead>ফোন</TableHead>
+                        <TableHead>IP</TableHead>
+                        <TableHead>তারিখ</TableHead>
+                        <TableHead className="w-36">অ্যাকশন</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredRecentOrders?.map((order: any) => (
+                        <TableRow key={order.id}>
+                          <TableCell className="font-medium">{order.order_number}</TableCell>
+                          <TableCell>{order.customer_name || "-"}</TableCell>
+                          <TableCell className="font-mono text-sm">{order.customer_phone || "-"}</TableCell>
+                          <TableCell className="font-mono text-sm">{order.ip_address || "IP পাওয়া যায়নি"}</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">
+                            {new Date(order.created_at).toLocaleDateString("bn-BD")}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-1">
+                              {order.customer_phone && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setBlockType("phone");
+                                    setBlockValue(order.customer_phone);
+                                  }}
+                                >
+                                  ফোন
+                                </Button>
+                              )}
+                              {order.ip_address && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setBlockType("ip");
+                                    setBlockValue(order.ip_address);
+                                  }}
+                                >
+                                  IP
+                                </Button>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                      {(!filteredRecentOrders || filteredRecentOrders.length === 0) && (
+                        <TableRow>
+                          <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                            কোনো অর্ডার পাওয়া যায়নি
                           </TableCell>
                         </TableRow>
                       )}
