@@ -13,6 +13,8 @@ interface CheckResult {
 }
 
 export async function checkOrderAllowed(phone: string, ipAddress?: string): Promise<CheckResult> {
+  const normalizedIP = ipAddress?.trim().split(",")[0]?.trim() || "";
+
   // 1. Check if phone is blocked
   const { data: blockedPhone } = await supabase
     .from("blocked_entities")
@@ -29,12 +31,12 @@ export async function checkOrderAllowed(phone: string, ipAddress?: string): Prom
   }
 
   // 2. Check if IP is blocked
-  if (ipAddress) {
+  if (normalizedIP) {
     const { data: blockedIP } = await supabase
       .from("blocked_entities")
       .select("id")
       .eq("type", "ip")
-      .eq("value", ipAddress)
+      .eq("value", normalizedIP)
       .maybeSingle();
 
     if (blockedIP) {
@@ -81,11 +83,11 @@ export async function checkOrderAllowed(phone: string, ipAddress?: string): Prom
   }
 
   // 5. Check recent orders by IP
-  if (ipAddress) {
+  if (normalizedIP) {
     const { count: recentOrdersByIP } = await supabase
       .from("orders")
       .select("*", { count: "exact", head: true })
-      .eq("ip_address", ipAddress)
+      .eq("ip_address", normalizedIP)
       .gte("created_at", cutoffTime.toISOString());
 
     if ((recentOrdersByIP || 0) >= settings.max_orders_per_period) {
@@ -100,11 +102,29 @@ export async function checkOrderAllowed(phone: string, ipAddress?: string): Prom
 }
 
 export async function getClientIP(): Promise<string> {
-  try {
-    const res = await fetch("https://api.ipify.org?format=json");
-    const data = await res.json();
-    return data.ip || "";
-  } catch {
-    return "";
+  const endpoints = [
+    "https://api64.ipify.org?format=json",
+    "https://api.ipify.org?format=json",
+    "https://ipapi.co/json/",
+  ];
+
+  for (const endpoint of endpoints) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 2500);
+
+      const res = await fetch(endpoint, { signal: controller.signal });
+      clearTimeout(timeout);
+
+      if (!res.ok) continue;
+
+      const data = await res.json();
+      const ip = (data?.ip || data?.query || "").toString().trim();
+      if (ip) return ip;
+    } catch {
+      // try next provider
+    }
   }
+
+  return "";
 }
