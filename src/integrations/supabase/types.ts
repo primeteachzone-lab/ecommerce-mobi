@@ -612,6 +612,7 @@ export type Database = {
         | "shipped"
         | "delivered"
         | "cancelled"
+        | "courier_cancelled"
       payment_status: "pending" | "completed" | "failed" | "refunded"
       product_status: "active" | "inactive" | "draft"
     }
@@ -759,6 +760,7 @@ export const Constants = {
         "shipped",
         "delivered",
         "cancelled",
+        "courier_cancelled",
       ],
       payment_status: ["pending", "completed", "failed", "refunded"],
       product_status: ["active", "inactive", "draft"],
