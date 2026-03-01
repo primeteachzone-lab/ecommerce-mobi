@@ -22,7 +22,7 @@ import CourierResultCards from "@/components/admin/CourierResultCards";
 
 const statusLabels: Record<string, string> = {
   pending: "পেন্ডিং", confirmed: "কনফার্মড", in_review: "ইন-রিভিউ", processing: "প্রসেসিং",
-  shipped: "শিপড", delivered: "ডেলিভারড", cancelled: "ক্যান্সেলড",
+  shipped: "শিপড", delivered: "ডেলিভারড", cancelled: "ক্যান্সেলড", courier_cancelled: "কুরিয়ার ক্যান্সেলড",
 };
 
 const statusColors: Record<string, string> = {
@@ -33,6 +33,7 @@ const statusColors: Record<string, string> = {
   shipped: "bg-indigo-100 text-indigo-800",
   delivered: "bg-green-100 text-green-800",
   cancelled: "bg-red-100 text-red-800",
+  courier_cancelled: "bg-orange-100 text-orange-800",
 };
 
 const statusDotColors: Record<string, string> = {
@@ -43,6 +44,7 @@ const statusDotColors: Record<string, string> = {
   shipped: "bg-indigo-700",
   delivered: "bg-green-500",
   cancelled: "bg-gray-800",
+  courier_cancelled: "bg-orange-500",
 };
 
 const statusIcons: Record<string, React.ReactNode> = {
@@ -54,6 +56,7 @@ const statusIcons: Record<string, React.ReactNode> = {
   shipped: <Truck className="h-3.5 w-3.5" />,
   delivered: <PackageCheck className="h-3.5 w-3.5" />,
   cancelled: <Ban className="h-3.5 w-3.5" />,
+  courier_cancelled: <Ban className="h-3.5 w-3.5" />,
 };
 
 export default function AdminOrders() {
@@ -175,7 +178,7 @@ export default function AdminOrders() {
         let newStatus: string | null = null;
         if (deliveryStatus === "in_transit" || deliveryStatus === "dispatched") newStatus = "shipped";
         else if (deliveryStatus === "delivered") newStatus = "delivered";
-        else if (deliveryStatus === "cancelled" || deliveryStatus === "cancelled_delivery") newStatus = "cancelled";
+        else if (deliveryStatus === "cancelled" || deliveryStatus === "cancelled_delivery") newStatus = "courier_cancelled";
 
         if (newStatus && newStatus !== order.order_status) {
           await supabase.from("orders").update({

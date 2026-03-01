@@ -23,7 +23,7 @@ import OrderHistoryTab from "@/components/admin/order-tabs/HistoryTab";
 
 const statusLabels: Record<string, string> = {
   pending: "পেন্ডিং", confirmed: "কনফার্মড", in_review: "ইন-রিভিউ", processing: "প্রসেসিং",
-  shipped: "শিপড", delivered: "ডেলিভারড", cancelled: "ক্যান্সেলড",
+  shipped: "শিপড", delivered: "ডেলিভারড", cancelled: "ক্যান্সেলড", courier_cancelled: "কুরিয়ার ক্যান্সেলড",
 };
 
 const statusColors: Record<string, string> = {
@@ -34,6 +34,7 @@ const statusColors: Record<string, string> = {
   shipped: "bg-indigo-100 text-indigo-800",
   delivered: "bg-green-100 text-green-800",
   cancelled: "bg-red-100 text-red-800",
+  courier_cancelled: "bg-orange-100 text-orange-800",
 };
 
 export default function OrderDetail() {
@@ -155,8 +156,8 @@ export default function OrderDetail() {
 
   const s = order.order_status;
   const canConfirm = s === "pending";
-  const canCancel = s !== "delivered" && s !== "cancelled";
-  const canDelete = s === "cancelled" || s === "pending";
+  const canCancel = s !== "delivered" && s !== "cancelled" && s !== "courier_cancelled";
+  const canDelete = s === "cancelled" || s === "courier_cancelled" || s === "pending";
   const canSendCourier = s === "confirmed" || s === "in_review";
 
   return (
