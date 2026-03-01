@@ -303,7 +303,7 @@ const HeroBanner = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1, duration: 0.6 }}
-            className="mt-16 grid grid-cols-3 gap-6 border-t border-primary-foreground/10 pt-8 md:grid-cols-6 md:gap-8 rounded-sm shadow-sm my-[50px] py-[30px]">
+            className="mt-16 flex flex-wrap items-center justify-between gap-y-6 gap-x-4 border-t border-primary-foreground/10 pt-8 md:gap-x-0">
 
             {[
             { value: "৫০০+", label: "সন্তুষ্ট গ্রাহক" },
@@ -318,13 +318,13 @@ const HeroBanner = () => {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.1 + i * 0.08 }}
-              className="group"
-              whileHover={{ scale: 1.05 }}>
+              className="group text-center"
+              whileHover={{ scale: 1.08 }}>
 
-                <p className="font-display text-2xl font-extrabold text-accent md:text-3xl">
+                <p className="font-display text-2xl font-extrabold text-accent md:text-3xl lg:text-4xl">
                   <AnimatedCounter target={stat.value} />
                 </p>
-                <p className="mt-1 text-[11px] font-medium tracking-wide text-primary-foreground/45 transition-colors duration-300 group-hover:text-primary-foreground/70">
+                <p className="mt-1.5 text-[11px] font-semibold tracking-wider uppercase text-primary-foreground/40 transition-colors duration-300 group-hover:text-primary-foreground/70">
                   {stat.label}
                 </p>
               </motion.div>
