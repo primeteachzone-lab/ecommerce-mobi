@@ -303,7 +303,7 @@ const HeroBanner = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1, duration: 0.6 }}
-            className="mt-16 grid grid-cols-3 gap-6 border-t border-primary-foreground/10 pt-8 md:grid-cols-6 md:gap-8 rounded-none shadow">
+            className="mt-16 grid grid-cols-3 gap-6 border-t border-primary-foreground/10 pt-8 md:grid-cols-6 md:gap-8 rounded-sm shadow-sm my-[50px] py-[30px]">
 
             {[
             { value: "৫০০+", label: "সন্তুষ্ট গ্রাহক" },
