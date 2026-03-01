@@ -410,6 +410,7 @@ export default function AdminOrders() {
           { key: "shipped", label: "শিপড", count: statusCounts.shipped || 0 },
           { key: "delivered", label: "ডেলিভারড", count: statusCounts.delivered || 0 },
           { key: "cancelled", label: "ক্যান্সেলড", count: statusCounts.cancelled || 0 },
+          { key: "courier_cancelled", label: "কুরিয়ার ক্যান্সেলড", count: statusCounts.courier_cancelled || 0 },
         ].map(f => (
           <Button
             key={f.key}
