@@ -31,47 +31,54 @@ const FlashSaleSection = () => {
   if (saleProducts.length === 0) return null;
 
   return (
-    <section className="relative overflow-hidden border-y border-border/30 bg-gradient-to-r from-destructive/[0.03] via-background to-accent/[0.03] py-14 md:py-20">
-      <div className="absolute left-0 top-0 h-64 w-64 rounded-full bg-destructive/5 blur-[100px]" />
-      <div className="absolute right-0 bottom-0 h-64 w-64 rounded-full bg-accent/5 blur-[100px]" />
+    <section className="relative overflow-hidden bg-secondary/50 py-16 md:py-24">
+      {/* Decorative */}
+      <div className="absolute -left-24 top-1/2 h-64 w-64 -translate-y-1/2 rounded-full bg-destructive/5 blur-[100px]" />
+      <div className="absolute -right-24 top-1/2 h-64 w-64 -translate-y-1/2 rounded-full bg-accent/5 blur-[100px]" />
 
       <div className="container relative">
-        <div className="mb-10 flex flex-col items-center gap-6 text-center sm:flex-row sm:justify-between sm:text-left">
-          <div>
-            <div className="mb-3 flex items-center justify-center gap-2.5 sm:justify-start">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-destructive/10">
-                <Flame className="h-5 w-5 text-destructive" />
-              </div>
+        {/* Header row */}
+        <div className="mb-10 flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <motion.div
+              animate={{ scale: [1, 1.1, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/10"
+            >
+              <Flame className="h-6 w-6 text-destructive" />
+            </motion.div>
+            <div>
               <h2 className="font-display text-2xl font-extrabold text-foreground md:text-3xl">ফ্ল্যাশ সেল</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">সীমিত সময়ের জন্য বিশেষ ছাড়!</p>
             </div>
-            <p className="font-bengali text-sm text-muted-foreground">সীমিত সময়ের জন্য বিশেষ ছাড়!</p>
           </div>
 
-          {/* Countdown with pulsing glow */}
-          <div className="flex items-center gap-3">
-            <Clock className="h-4 w-4 text-muted-foreground" />
-            <span className="font-bengali text-xs text-muted-foreground">শেষ হতে বাকি:</span>
+          {/* Countdown */}
+          <div className="flex items-center gap-2">
+            <Clock className="h-4 w-4 text-muted-foreground/50" />
+            <span className="mr-1 text-xs text-muted-foreground/50">শেষ হতে বাকি:</span>
             {[
               { value: timeLeft.hours, label: "ঘণ্টা" },
               { value: timeLeft.minutes, label: "মিনিট" },
               { value: timeLeft.seconds, label: "সেকেন্ড" },
-            ].map(({ value, label }) => (
-              <div key={label} className="flex flex-col items-center">
-                <span className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-primary font-display text-xl font-extrabold text-primary-foreground shadow-premium">
-                  {String(value).padStart(2, "0")}
-                  {/* Pulsing glow ring */}
-                  <span className="absolute inset-0 rounded-xl animate-pulse-glow" style={{ animationDuration: "2s" }} />
-                </span>
-                <span className="mt-1.5 text-[10px] font-medium text-muted-foreground">{label}</span>
+            ].map(({ value, label }, i) => (
+              <div key={label} className="flex items-center gap-2">
+                <div className="flex flex-col items-center">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary font-display text-lg font-extrabold text-primary-foreground">
+                    {String(value).padStart(2, "0")}
+                  </span>
+                  <span className="mt-1 text-[9px] font-medium text-muted-foreground/50">{label}</span>
+                </div>
+                {i < 2 && <span className="mb-4 text-lg font-bold text-muted-foreground/20">:</span>}
               </div>
             ))}
           </div>
         </div>
 
-        {/* Products */}
-        <div className="flex gap-5 overflow-x-auto pb-4 scrollbar-hide" style={{ scrollSnapType: "x mandatory" }}>
+        {/* Products — horizontal scroll */}
+        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory">
           {saleProducts.map((product, i) => {
-            const saved = product.originalPrice! - product.price;
+            const discount = Math.round((1 - product.price / product.originalPrice!) * 100);
             return (
               <motion.div
                 key={product.id}
@@ -79,26 +86,27 @@ const FlashSaleSection = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
-                whileHover={{ y: -6 }}
-                className="w-64 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-border/40 bg-card shadow-premium transition-all duration-500 hover:shadow-card-hover hover:border-accent/20"
-                style={{ scrollSnapAlign: "start" }}
+                whileHover={{ y: -4 }}
+                className="w-60 shrink-0 cursor-pointer snap-start overflow-hidden rounded-2xl border border-border/40 bg-card transition-all duration-500 hover:shadow-card-hover hover:border-accent/20"
                 onClick={() => navigate(`/product/${product.id}`)}
               >
-                <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-secondary to-secondary/30">
-                  <img src={product.images[0]} alt={product.name} className="h-full w-full object-cover transition-transform duration-700 ease-out hover:scale-110" loading="lazy" />
-                  <span className="absolute left-3 top-3 rounded-full bg-destructive px-3 py-1.5 text-[11px] font-bold text-destructive-foreground shadow-md">
-                    {Math.round((1 - product.price / product.originalPrice!) * 100)}% ছাড়
-                  </span>
-                  {/* Save badge */}
-                  <span className="absolute right-3 top-3 rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-accent-foreground shadow-gold">
-                    সেভ ৳{saved.toLocaleString("bn-BD")}
+                <div className="relative aspect-square overflow-hidden bg-secondary">
+                  <img
+                    src={product.images[0]}
+                    alt={product.name}
+                    className="h-full w-full object-cover transition-transform duration-700 hover:scale-110"
+                    loading="lazy"
+                  />
+                  {/* Discount badge */}
+                  <span className="absolute left-3 top-3 rounded-lg bg-destructive px-2.5 py-1 text-[11px] font-bold text-destructive-foreground">
+                    -{discount}%
                   </span>
                 </div>
-                <div className="p-5">
+                <div className="p-4">
                   <h3 className="font-display text-sm font-bold text-card-foreground line-clamp-1">{product.name}</h3>
-                  <div className="mt-2.5 flex items-baseline gap-2">
-                    <span className="font-display text-xl font-extrabold text-foreground">{formatPrice(product.price)}</span>
-                    <span className="text-xs text-muted-foreground/60 line-through">{formatPrice(product.originalPrice!)}</span>
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <span className="font-display text-lg font-extrabold text-foreground">{formatPrice(product.price)}</span>
+                    <span className="text-xs text-muted-foreground/50 line-through">{formatPrice(product.originalPrice!)}</span>
                   </div>
                 </div>
               </motion.div>
@@ -106,15 +114,15 @@ const FlashSaleSection = () => {
           })}
         </div>
 
-        {/* View all offers */}
+        {/* View all */}
         <div className="mt-8 flex justify-center">
           <Button
             variant="outline"
-            className="group rounded-full border-destructive/20 px-6 text-sm font-semibold text-destructive transition-all duration-300 hover:border-destructive/40 hover:bg-destructive/5"
+            className="group rounded-full border-border/50 px-6 text-sm font-semibold text-foreground hover:border-destructive/30 hover:text-destructive"
             onClick={() => navigate("/products")}
           >
             সব অফার দেখুন
-            <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Button>
         </div>
       </div>
