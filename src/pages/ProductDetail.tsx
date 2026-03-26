@@ -72,6 +72,13 @@ const ProductDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title={`${product.name} — eShoKino | সেরা দামে কিনুন`}
+        description={product.shortDescription || `${product.name} কিনুন eShoKino থেকে। ${formatPrice(product.price)} মাত্র। ক্যাশ অন ডেলিভারি ও ফ্রি শিপিং।`}
+        ogImage={product.images[0]}
+        ogType="product"
+        canonical={`https://eshokino.com/product/${product.id}`}
+      />
       <Header />
 
       <main>
