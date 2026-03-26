@@ -75,7 +75,7 @@ const BlogPost = () => {
         canonical={`https://eshokino.com/blog/${post.id}`}
       />
       <Header />
-        {/* Hero */}
+      <main>
         <div className="relative h-64 overflow-hidden bg-primary md:h-80">
           <img src={post.image} alt={post.title} className="h-full w-full object-cover opacity-30" />
           <div className="absolute inset-0 bg-gradient-to-t from-primary to-transparent" />
