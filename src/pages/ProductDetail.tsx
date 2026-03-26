@@ -12,6 +12,7 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import SEOHead from "@/components/SEOHead";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
 import CodOrderModal from "@/components/CodOrderModal";

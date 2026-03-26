@@ -2,6 +2,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { blogPosts } from "@/data/blog";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Clock, User, BookOpen, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
