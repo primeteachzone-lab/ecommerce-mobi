@@ -2,6 +2,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { blogPosts } from "@/data/blog";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Clock, User, BookOpen, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
@@ -66,9 +67,15 @@ const BlogPost = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title={`${post.title} — eShoKino ব্লগ`}
+        description={post.excerpt}
+        ogImage={post.image}
+        ogType="article"
+        canonical={`https://eshokino.com/blog/${post.id}`}
+      />
       <Header />
       <main>
-        {/* Hero */}
         <div className="relative h-64 overflow-hidden bg-primary md:h-80">
           <img src={post.image} alt={post.title} className="h-full w-full object-cover opacity-30" />
           <div className="absolute inset-0 bg-gradient-to-t from-primary to-transparent" />

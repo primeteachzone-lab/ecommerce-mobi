@@ -12,6 +12,7 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import SEOHead from "@/components/SEOHead";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
 import CodOrderModal from "@/components/CodOrderModal";
@@ -71,6 +72,13 @@ const ProductDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title={`${product.name} — eShoKino | সেরা দামে কিনুন`}
+        description={product.shortDescription || `${product.name} কিনুন eShoKino থেকে। ${formatPrice(product.price)} মাত্র। ক্যাশ অন ডেলিভারি ও ফ্রি শিপিং।`}
+        ogImage={product.images[0]}
+        ogType="product"
+        canonical={`https://eshokino.com/product/${product.id}`}
+      />
       <Header />
 
       <main>
