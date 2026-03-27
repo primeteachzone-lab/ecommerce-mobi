@@ -1,4 +1,4 @@
-import { ShieldCheck, Truck, Headset, RotateCcw, Banknote, MapPin } from "lucide-react";
+import { ShieldCheck, Truck, Headset, RotateCcw, Banknote, MapPin, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 
 const items = [
@@ -13,27 +13,34 @@ const items = [
 const WhyChooseUs = () => (
   <section className="relative overflow-hidden bg-primary py-20 md:py-28">
     {/* Decorative */}
-    <div className="absolute right-0 top-0 h-[400px] w-[400px] rounded-full bg-accent/[0.04] blur-[150px]" />
-    <div className="absolute left-0 bottom-0 h-80 w-80 rounded-full bg-primary-foreground/[0.02] blur-[120px]" />
+    <div className="absolute right-0 top-0 h-[500px] w-[500px] rounded-full bg-accent/[0.05] blur-[150px]" />
+    <div className="absolute left-0 bottom-0 h-96 w-96 rounded-full bg-primary-foreground/[0.02] blur-[120px]" />
+    <div className="absolute inset-0 opacity-[0.02]" style={{
+      backgroundImage: `linear-gradient(hsl(var(--accent)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--accent)) 1px, transparent 1px)`,
+      backgroundSize: '80px 80px',
+    }} />
 
     <div className="container relative">
       {/* Header */}
       <div className="mb-16 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <motion.span
+          <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-xs font-bold uppercase tracking-[0.3em] text-accent"
+            className="mb-3 flex items-center gap-2"
           >
-            বিশ্বাসযোগ্যতা
-          </motion.span>
+            <div className="h-px w-8 bg-accent" />
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-accent">
+              বিশ্বাসযোগ্যতা
+            </span>
+          </motion.div>
           <motion.h2
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="mt-3 font-display text-3xl font-extrabold text-primary-foreground md:text-4xl lg:text-5xl"
+            className="font-display text-3xl font-extrabold text-primary-foreground md:text-4xl lg:text-5xl"
           >
             কেন আমাদের কাছ থেকে কিনবেন?
           </motion.h2>
@@ -58,16 +65,17 @@ const WhyChooseUs = () => (
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="group relative overflow-hidden rounded-2xl border border-primary-foreground/[0.06] bg-primary-foreground/[0.03] p-7 transition-all duration-500 hover:border-accent/15 hover:bg-primary-foreground/[0.06]"
+            whileHover={{ y: -4 }}
+            className="group relative overflow-hidden rounded-2xl border border-primary-foreground/[0.06] bg-primary-foreground/[0.03] p-7 transition-all duration-500 hover:border-accent/20 hover:bg-primary-foreground/[0.06] hover:shadow-[0_12px_40px_-12px_hsl(var(--accent)/0.1)]"
           >
             {/* Number watermark */}
-            <span className="absolute -right-2 -top-4 font-display text-7xl font-black text-primary-foreground/[0.03] transition-colors duration-500 group-hover:text-accent/[0.06]">
+            <span className="absolute -right-2 -top-4 font-display text-8xl font-black text-primary-foreground/[0.03] transition-colors duration-500 group-hover:text-accent/[0.08]">
               {item.num}
             </span>
 
             <div className="relative flex items-start gap-5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent/10 transition-all duration-500 group-hover:bg-accent/20 group-hover:scale-110">
-                <item.icon className="h-5 w-5 text-accent" />
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-accent/10 transition-all duration-500 group-hover:bg-accent/20 group-hover:scale-110 group-hover:shadow-[0_0_25px_hsl(var(--accent)/0.15)]">
+                <item.icon className="h-6 w-6 text-accent" />
               </div>
               <div className="flex-1">
                 <h3 className="font-display text-base font-bold text-primary-foreground">{item.title}</h3>
@@ -84,15 +92,15 @@ const WhyChooseUs = () => (
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ delay: 0.3 }}
-        className="mt-14 flex justify-center"
+        className="mt-16 flex justify-center"
       >
         <button
-          className="group flex items-center gap-3 rounded-full border border-accent/20 bg-accent/[0.08] px-8 py-4 text-sm font-bold text-accent transition-all duration-300 hover:bg-accent/15 hover:border-accent/30 hover:scale-[1.02]"
+          className="group flex items-center gap-3 rounded-full border border-accent/20 bg-accent/[0.08] px-10 py-5 text-sm font-bold text-accent transition-all duration-300 hover:bg-accent/15 hover:border-accent/30 hover:scale-[1.02] hover:shadow-[0_0_30px_hsl(var(--accent)/0.15)]"
           onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}
         >
           শপিং শুরু করুন
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-foreground transition-transform duration-300 group-hover:translate-x-1">
-            →
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-accent-foreground transition-transform duration-300 group-hover:translate-x-1 shadow-gold">
+            <ArrowRight className="h-4 w-4" />
           </span>
         </button>
       </motion.div>
