@@ -1,7 +1,7 @@
 import { type Product, type Category } from "@/data/products";
 import ProductCard from "./ProductCard";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 
@@ -18,16 +18,18 @@ const FeaturedProducts = ({ products, selectedCategory, onDetails }: Props) => {
     : products.filter((p) => p.featured);
 
   return (
-    <section id="products" className="relative overflow-hidden py-20 md:py-28">
+    <section id="products" className="relative overflow-hidden py-16 md:py-24">
       {/* Subtle background pattern */}
       <div className="absolute inset-0 opacity-[0.02]" style={{
         backgroundImage: "radial-gradient(circle, hsl(var(--foreground)) 1px, transparent 1px)",
         backgroundSize: "32px 32px",
       }} />
+      {/* Decorative gradient blob */}
+      <div className="absolute -right-32 top-1/3 h-96 w-96 rounded-full bg-accent/[0.03] blur-[120px]" />
 
       <div className="container relative">
         {/* Section header */}
-        <div className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <motion.div
               initial={{ opacity: 0 }}
@@ -35,7 +37,8 @@ const FeaturedProducts = ({ products, selectedCategory, onDetails }: Props) => {
               viewport={{ once: true }}
               className="mb-3 flex items-center gap-2"
             >
-              <Sparkles className="h-4 w-4 text-accent" />
+              <div className="h-px w-8 bg-accent" />
+              <Sparkles className="h-3.5 w-3.5 text-accent" />
               <span className="text-xs font-bold uppercase tracking-[0.3em] text-accent">
                 {selectedCategory ? "ফিল্টার করা প্রোডাক্ট" : "ফিচার্ড কালেকশন"}
               </span>
@@ -65,10 +68,15 @@ const FeaturedProducts = ({ products, selectedCategory, onDetails }: Props) => {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
+            className="flex items-center gap-3"
           >
+            <div className="hidden items-center gap-2 rounded-full border border-success/20 bg-success/5 px-3 py-1.5 md:flex">
+              <TrendingUp className="h-3 w-3 text-success" />
+              <span className="text-[10px] font-semibold text-success">ট্রেন্ডিং</span>
+            </div>
             <Button
               variant="outline"
-              className="group rounded-full border-border/50 px-6 text-sm font-semibold text-foreground transition-all duration-300 hover:border-accent/40 hover:text-accent"
+              className="group rounded-full border-border/50 px-6 py-5 text-sm font-semibold text-foreground transition-all duration-300 hover:border-accent/40 hover:text-accent hover:shadow-gold"
               onClick={() => navigate("/products")}
             >
               সব প্রোডাক্ট দেখুন
