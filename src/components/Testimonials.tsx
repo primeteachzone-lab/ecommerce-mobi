@@ -1,4 +1,4 @@
-import { Star, BadgeCheck, Quote } from "lucide-react";
+import { Star, BadgeCheck, Quote, MessageSquareHeart } from "lucide-react";
 import { motion } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
 import { useEffect, useCallback, useState } from "react";
@@ -37,51 +37,52 @@ const Testimonials = () => {
   }, [emblaApi, onSelect]);
 
   return (
-    <section className="relative overflow-hidden py-16 md:py-24">
+    <section className="relative overflow-hidden py-20 md:py-28">
       {/* Decorative */}
-      <div className="absolute left-1/4 top-0 h-64 w-64 rounded-full bg-accent/[0.04] blur-[120px]" />
-      <div className="absolute right-1/4 bottom-0 h-48 w-48 rounded-full bg-accent/[0.03] blur-[100px]" />
+      <div className="absolute left-1/4 top-0 h-96 w-96 rounded-full bg-accent/[0.04] blur-[150px]" />
+      <div className="absolute right-1/4 bottom-0 h-72 w-72 rounded-full bg-accent/[0.03] blur-[120px]" />
 
       <div className="container relative">
-        {/* Header */}
-        <div className="mb-14 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              className="mb-3 flex items-center gap-2"
-            >
-              <div className="h-px w-8 bg-accent" />
-              <span className="text-xs font-bold uppercase tracking-[0.3em] text-accent">
-                কাস্টমার রিভিউ
-              </span>
-            </motion.div>
-            <motion.h2
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="font-display text-3xl font-extrabold text-foreground md:text-4xl lg:text-5xl"
-            >
-              আমাদের কাস্টমাররা যা বলেন
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.15 }}
-              className="mt-3 max-w-md text-sm text-muted-foreground"
-            >
-              হাজারো সন্তুষ্ট কাস্টমারদের কিছু মতামত
-            </motion.p>
-          </div>
-          {/* Navigation dots — desktop right-aligned */}
-          <div className="hidden items-center gap-3 md:flex">
-            <button onClick={() => emblaApi?.scrollPrev()} className="flex h-10 w-10 items-center justify-center rounded-xl border border-border/40 text-muted-foreground transition-all hover:border-accent/30 hover:text-accent">
+        {/* Header - centered */}
+        <div className="mb-14 text-center">
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="mb-4 flex items-center justify-center gap-2"
+          >
+            <div className="h-px w-12 bg-gradient-to-r from-transparent to-accent" />
+            <MessageSquareHeart className="h-4 w-4 text-accent" />
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-accent">
+              কাস্টমার রিভিউ
+            </span>
+            <div className="h-px w-12 bg-gradient-to-l from-transparent to-accent" />
+          </motion.div>
+          <motion.h2
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+            className="font-display text-3xl font-extrabold text-foreground md:text-4xl lg:text-5xl"
+          >
+            আমাদের কাস্টমাররা যা বলেন
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.15 }}
+            className="mx-auto mt-4 max-w-lg text-sm text-muted-foreground/70"
+          >
+            হাজারো সন্তুষ্ট কাস্টমারদের কিছু মতামত
+          </motion.p>
+
+          {/* Navigation arrows */}
+          <div className="mt-6 flex items-center justify-center gap-3">
+            <button onClick={() => emblaApi?.scrollPrev()} className="flex h-11 w-11 items-center justify-center rounded-xl border border-border/40 text-muted-foreground transition-all hover:border-accent/30 hover:text-accent hover:shadow-gold hover:scale-105">
               ←
             </button>
-            <button onClick={() => emblaApi?.scrollNext()} className="flex h-10 w-10 items-center justify-center rounded-xl border border-border/40 text-muted-foreground transition-all hover:border-accent/30 hover:text-accent">
+            <button onClick={() => emblaApi?.scrollNext()} className="flex h-11 w-11 items-center justify-center rounded-xl border border-border/40 text-muted-foreground transition-all hover:border-accent/30 hover:text-accent hover:shadow-gold hover:scale-105">
               →
             </button>
           </div>
@@ -89,7 +90,7 @@ const Testimonials = () => {
 
         {/* Carousel */}
         <div className="overflow-hidden" ref={emblaRef}>
-          <div className="flex gap-5">
+          <div className="flex gap-6">
             {reviews.map((r, i) => (
               <div key={i} className="min-w-0 shrink-0 basis-full md:basis-1/2 lg:basis-1/3">
                 <motion.div
@@ -97,39 +98,39 @@ const Testimonials = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                  className="group flex h-full flex-col rounded-2xl border border-border/40 bg-card p-7 transition-all duration-500 hover:border-accent/15 hover:shadow-card-hover"
+                  className="group flex h-full flex-col rounded-3xl border border-border/40 bg-card p-8 transition-all duration-500 hover:border-accent/15 hover:shadow-[0_20px_60px_-15px_hsl(var(--primary)/0.1)]"
                 >
-                  {/* Quote icon */}
-                  <Quote className="mb-3 h-8 w-8 text-accent/15 transition-colors group-hover:text-accent/25" />
-
-                  {/* Stars */}
-                  <div className="mb-4 flex gap-0.5">
-                    {Array.from({ length: 5 }).map((_, si) => (
-                      <Star key={si} className={`h-4 w-4 ${si < r.rating ? "fill-accent text-accent" : "text-border"}`} />
-                    ))}
+                  {/* Quote icon + stars row */}
+                  <div className="mb-5 flex items-center justify-between">
+                    <Quote className="h-10 w-10 text-accent/10 transition-colors group-hover:text-accent/20" />
+                    <div className="flex gap-0.5">
+                      {Array.from({ length: 5 }).map((_, si) => (
+                        <Star key={si} className={`h-4 w-4 ${si < r.rating ? "fill-accent text-accent" : "text-border"}`} />
+                      ))}
+                    </div>
                   </div>
 
                   {/* Quote text */}
-                  <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{r.text}</p>
+                  <p className="flex-1 text-sm leading-[1.8] text-muted-foreground">{r.text}</p>
 
                   {/* Product purchased */}
-                  <div className="mt-4 inline-flex self-start rounded-lg bg-accent/5 px-2.5 py-1 text-[10px] font-semibold text-accent/70">
+                  <div className="mt-5 inline-flex self-start rounded-xl bg-accent/5 px-3 py-1.5 text-[11px] font-semibold text-accent/70 border border-accent/10">
                     🛍️ {r.product}
                   </div>
 
                   {/* Author */}
-                  <div className="mt-5 flex items-center gap-3 border-t border-border/30 pt-5">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-accent/25 to-accent/5 font-display text-sm font-bold text-accent ring-2 ring-accent/10">
+                  <div className="mt-6 flex items-center gap-3 border-t border-border/30 pt-6">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-accent/25 to-accent/5 font-display text-base font-bold text-accent ring-2 ring-accent/10">
                       {r.name.charAt(0)}
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-1.5">
                         <p className="font-display text-sm font-bold text-card-foreground">{r.name}</p>
-                        <BadgeCheck className="h-3.5 w-3.5 text-accent" />
+                        <BadgeCheck className="h-4 w-4 text-accent" />
                       </div>
                       <p className="text-xs text-muted-foreground/60">{r.role}</p>
                     </div>
-                    <span className="rounded-full bg-success/10 px-2.5 py-1 text-[9px] font-bold text-success">✓ ভেরিফাইড</span>
+                    <span className="rounded-full bg-success/10 px-3 py-1.5 text-[10px] font-bold text-success">✓ ভেরিফাইড</span>
                   </div>
                 </motion.div>
               </div>
@@ -138,13 +139,13 @@ const Testimonials = () => {
         </div>
 
         {/* Progress dots */}
-        <div className="mt-8 flex justify-center gap-1.5">
+        <div className="mt-10 flex justify-center gap-2">
           {reviews.map((_, i) => (
             <button
               key={i}
               onClick={() => emblaApi?.scrollTo(i)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                selectedIndex === i ? "w-8 bg-accent shadow-[0_0_8px_hsl(var(--accent)/0.4)]" : "w-2 bg-border hover:bg-muted-foreground/30"
+              className={`h-2.5 rounded-full transition-all duration-300 ${
+                selectedIndex === i ? "w-10 bg-accent shadow-[0_0_12px_hsl(var(--accent)/0.4)]" : "w-2.5 bg-border hover:bg-muted-foreground/30"
               }`}
             />
           ))}
