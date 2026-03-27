@@ -1,5 +1,6 @@
-import { Phone, Mail, Facebook, Instagram, MapPin, ArrowUp, Heart } from "lucide-react";
+import { Phone, Mail, Facebook, Instagram, MapPin, ArrowUp, Heart, Zap } from "lucide-react";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
+import { motion } from "framer-motion";
 
 const Footer = () => {
   const { data: settings } = useStoreSettings();
@@ -10,17 +11,18 @@ const Footer = () => {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
-    <footer id="contact" className="relative border-t border-primary-foreground/5 bg-primary text-primary-foreground">
-      {/* Top decorative line */}
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
+    <footer id="contact" className="relative bg-primary text-primary-foreground">
+      {/* Top accent gradient line */}
+      <div className="h-1 w-full bg-gradient-to-r from-accent/0 via-accent to-accent/0" />
 
       <div className="container py-16 md:py-20">
         <div className="grid gap-12 md:grid-cols-12">
-          {/* Brand — wider */}
+          {/* Brand */}
           <div className="md:col-span-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent shadow-gold">
+              <div className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-accent shadow-gold">
                 <span className="font-display text-xl font-extrabold text-accent-foreground">G</span>
+                <div className="absolute -inset-1 rounded-xl bg-accent/20 blur-md" />
               </div>
               <div>
                 <span className="font-display text-xl font-extrabold">
@@ -34,15 +36,17 @@ const Footer = () => {
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-primary-foreground/40">
               প্রিমিয়াম গ্যাজেটের বিশ্বস্ত ঠিকানা। অরিজিনাল প্রোডাক্ট, ওয়ারেন্টি ও আফটার-সেলস সাপোর্ট সহ।
             </p>
-            <div className="mt-6 flex gap-2">
+
+            {/* Social links - enhanced */}
+            <div className="mt-6 flex gap-3">
               {[
-                { Icon: Facebook, label: "Facebook" },
-                { Icon: Instagram, label: "Instagram" },
-              ].map(({ Icon, label }) => (
+                { Icon: Facebook, label: "Facebook", color: "hover:bg-blue-600" },
+                { Icon: Instagram, label: "Instagram", color: "hover:bg-gradient-to-br hover:from-purple-500 hover:to-pink-500" },
+              ].map(({ Icon, label, color }) => (
                 <a
                   key={label}
                   href="#"
-                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-foreground/[0.04] text-primary-foreground/40 transition-all duration-300 hover:bg-accent hover:text-accent-foreground hover:shadow-gold hover:scale-105"
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl bg-primary-foreground/[0.04] text-primary-foreground/40 transition-all duration-300 ${color} hover:text-white hover:scale-110 hover:shadow-lg`}
                   aria-label={label}
                 >
                   <Icon className="h-4 w-4" />
@@ -53,19 +57,19 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div className="md:col-span-3">
-            <h4 className="mb-5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-accent">
-              <div className="h-px w-4 bg-accent/50" />
+            <h4 className="mb-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-accent">
+              <Zap className="h-3 w-3" />
               দ্রুত লিংক
             </h4>
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               {[
                 { label: "হোম", href: "/" },
                 { label: "সমস্ত প্রোডাক্ট", href: "/products" },
                 { label: "ব্লগ/টিপস", href: "/blog" },
                 { label: "যোগাযোগ", href: "#contact" },
               ].map((item) => (
-                <a key={item.label} href={item.href} className="group flex items-center gap-2 text-sm text-primary-foreground/40 transition-colors hover:text-accent">
-                  <span className="h-px w-0 bg-accent transition-all duration-300 group-hover:w-3" />
+                <a key={item.label} href={item.href} className="group flex items-center gap-2 text-sm text-primary-foreground/40 transition-all duration-300 hover:text-accent hover:translate-x-1">
+                  <span className="h-px w-0 bg-accent transition-all duration-300 group-hover:w-4" />
                   {item.label}
                 </a>
               ))}
@@ -74,25 +78,25 @@ const Footer = () => {
 
           {/* Contact */}
           <div className="md:col-span-4">
-            <h4 className="mb-5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-accent">
-              <div className="h-px w-4 bg-accent/50" />
+            <h4 className="mb-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-accent">
+              <Mail className="h-3 w-3" />
               যোগাযোগ
             </h4>
-            <div className="space-y-3">
-              <a href={`tel:${phone}`} className="flex items-center gap-3 text-sm text-primary-foreground/40 hover:text-accent transition-colors">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-foreground/[0.04]">
+            <div className="space-y-4">
+              <a href={`tel:${phone}`} className="group flex items-center gap-3 text-sm text-primary-foreground/40 hover:text-accent transition-all duration-300">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-foreground/[0.04] transition-all group-hover:bg-accent/15 group-hover:scale-105">
                   <Phone className="h-3.5 w-3.5" />
                 </div>
                 {phone}
               </a>
-              <a href={`mailto:${email}`} className="flex items-center gap-3 text-sm text-primary-foreground/40 hover:text-accent transition-colors">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-foreground/[0.04]">
+              <a href={`mailto:${email}`} className="group flex items-center gap-3 text-sm text-primary-foreground/40 hover:text-accent transition-all duration-300">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-foreground/[0.04] transition-all group-hover:bg-accent/15 group-hover:scale-105">
                   <Mail className="h-3.5 w-3.5" />
                 </div>
                 {email}
               </a>
               <div className="flex items-start gap-3 text-sm text-primary-foreground/40">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/[0.04]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/[0.04]">
                   <MapPin className="h-3.5 w-3.5" />
                 </div>
                 {address}
@@ -103,9 +107,13 @@ const Footer = () => {
             <div className="mt-8">
               <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-primary-foreground/20">পেমেন্ট মেথড</p>
               <div className="flex flex-wrap gap-2">
-                {["ক্যাশ অন ডেলিভারি", "bKash", "Nagad"].map((pm) => (
-                  <span key={pm} className="rounded-lg border border-primary-foreground/[0.06] bg-primary-foreground/[0.03] px-3.5 py-2 text-[10px] font-medium text-primary-foreground/35 transition-colors hover:border-accent/20 hover:text-accent/60">
-                    {pm}
+                {[
+                  { label: "💵 ক্যাশ অন ডেলিভারি" },
+                  { label: "📱 bKash" },
+                  { label: "📱 Nagad" },
+                ].map((pm) => (
+                  <span key={pm.label} className="rounded-lg border border-primary-foreground/[0.06] bg-primary-foreground/[0.03] px-3.5 py-2 text-[10px] font-medium text-primary-foreground/35 transition-all duration-300 hover:border-accent/20 hover:text-accent/60 hover:bg-accent/5">
+                    {pm.label}
                   </span>
                 ))}
               </div>
@@ -115,16 +123,19 @@ const Footer = () => {
 
         {/* Bottom bar */}
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-primary-foreground/[0.06] pt-7 md:flex-row">
-          <p className="flex items-center gap-1 text-xs text-primary-foreground/25">
-            © {new Date().getFullYear()} GadgetGram. সর্বস্বত্ব সংরক্ষিত। Made with <Heart className="h-3 w-3 text-destructive/50" /> in BD
+          <p className="flex items-center gap-1.5 text-xs text-primary-foreground/25">
+            © {new Date().getFullYear()} GadgetGram. সর্বস্বত্ব সংরক্ষিত।
+            <span className="text-primary-foreground/10">|</span>
+            Made with <Heart className="h-3 w-3 text-destructive/60" /> in BD
           </p>
-          <button
+          <motion.button
             onClick={scrollToTop}
-            className="group flex h-10 w-10 items-center justify-center rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/30 transition-all hover:bg-accent hover:text-accent-foreground hover:shadow-gold hover:scale-105"
+            whileHover={{ y: -3 }}
+            className="group flex h-11 w-11 items-center justify-center rounded-xl bg-primary-foreground/[0.05] text-primary-foreground/30 transition-all hover:bg-accent hover:text-accent-foreground hover:shadow-gold"
             title="উপরে যান"
           >
-            <ArrowUp className="h-4 w-4 transition-transform group-hover:-translate-y-0.5" />
-          </button>
+            <ArrowUp className="h-4 w-4" />
+          </motion.button>
         </div>
       </div>
     </footer>
