@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Send, CheckCircle, Mail, Gift, Bell } from "lucide-react";
+import { Send, CheckCircle, Bell, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 
@@ -21,12 +21,31 @@ const NewsletterSection = () => {
   return (
     <section className="relative overflow-hidden bg-primary py-24 md:py-32">
       {/* Decorative */}
-      <div className="absolute right-1/4 top-0 h-96 w-96 rounded-full bg-accent/[0.06] blur-[150px]" />
-      <div className="absolute left-1/3 bottom-0 h-72 w-72 rounded-full bg-accent/[0.04] blur-[120px]" />
+      <div className="absolute right-1/4 top-0 h-96 w-96 rounded-full bg-accent/[0.08] blur-[150px]" />
+      <div className="absolute left-1/3 bottom-0 h-72 w-72 rounded-full bg-accent/[0.05] blur-[120px]" />
+      
+      {/* Hexagonal pattern */}
       <div className="absolute inset-0 opacity-[0.02]" style={{
-        backgroundImage: `radial-gradient(circle, hsl(var(--accent)) 1px, transparent 1px)`,
-        backgroundSize: '48px 48px',
+        backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='69' viewBox='0 0 60 69' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l30 17.32v34.64L30 69 0 51.96V17.32z' fill='none' stroke='%23f5a623' stroke-width='0.5'/%3E%3C/svg%3E")`,
+        backgroundSize: '60px 69px',
       }} />
+
+      {/* Floating particles */}
+      {[...Array(6)].map((_, i) => (
+        <motion.div
+          key={i}
+          animate={{ y: [0, -(15 + i * 3), 0], opacity: [0.1, 0.4, 0.1] }}
+          transition={{ duration: 4 + i, repeat: Infinity, delay: i * 0.5 }}
+          className="absolute rounded-full bg-accent"
+          style={{
+            width: `${2 + (i % 3)}px`,
+            height: `${2 + (i % 3)}px`,
+            left: `${15 + i * 13}%`,
+            top: `${20 + (i * 15) % 55}%`,
+            boxShadow: `0 0 ${6 + i * 2}px hsl(var(--accent) / 0.2)`,
+          }}
+        />
+      ))}
 
       {/* Wave top */}
       <div className="absolute top-0 left-0 right-0 -translate-y-[98%]">
@@ -42,20 +61,23 @@ const NewsletterSection = () => {
           viewport={{ once: true }}
           className="mx-auto max-w-2xl text-center"
         >
+          {/* Icon with glow ring */}
           <motion.div
             initial={{ scale: 0 }}
             whileInView={{ scale: 1 }}
             viewport={{ once: true }}
             transition={{ type: "spring", delay: 0.1 }}
-            className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-accent/10 border border-accent/15"
+            className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-accent/10 border border-accent/15 shadow-[0_0_40px_hsl(var(--accent)/0.15)]"
           >
             <Bell className="h-9 w-9 text-accent" />
           </motion.div>
+
           <div className="mb-4 flex items-center justify-center gap-2">
             <div className="h-px w-12 bg-gradient-to-r from-transparent to-accent" />
             <span className="text-xs font-bold uppercase tracking-[0.3em] text-accent">নিউজলেটার</span>
             <div className="h-px w-12 bg-gradient-to-l from-transparent to-accent" />
           </div>
+
           <h2 className="mt-4 font-display text-3xl font-extrabold text-primary-foreground md:text-4xl lg:text-5xl">
             সর্বশেষ অফার ও আপডেট পান
           </h2>
@@ -70,10 +92,14 @@ const NewsletterSection = () => {
               { text: "নতুন প্রোডাক্ট আপডেট", emoji: "🆕" },
               { text: "ফ্রি গাইড", emoji: "📖" },
             ].map((item) => (
-              <span key={item.text} className="flex items-center gap-2 rounded-full bg-primary-foreground/[0.05] border border-primary-foreground/[0.06] px-4 py-2 text-[11px] font-medium text-primary-foreground/45">
+              <motion.span
+                key={item.text}
+                whileHover={{ scale: 1.05, y: -2 }}
+                className="flex items-center gap-2 rounded-full bg-primary-foreground/[0.05] border border-primary-foreground/[0.08] px-4 py-2.5 text-[11px] font-medium text-primary-foreground/50 transition-colors hover:border-accent/20 hover:bg-primary-foreground/[0.08] cursor-default"
+              >
                 <span>{item.emoji}</span>
                 {item.text}
-              </span>
+              </motion.span>
             ))}
           </div>
 
@@ -88,7 +114,7 @@ const NewsletterSection = () => {
             />
             <Button
               type="submit"
-              className="shrink-0 rounded-xl bg-accent px-8 h-14 text-accent-foreground shadow-gold hover:bg-accent/90 hover:shadow-gold-lg transition-all duration-300 hover:scale-105"
+              className="shrink-0 rounded-xl bg-accent px-8 h-14 text-accent-foreground shadow-[0_4px_30px_hsl(var(--accent)/0.3)] hover:bg-accent/90 hover:shadow-[0_8px_40px_hsl(var(--accent)/0.4)] transition-all duration-300 hover:scale-105"
               disabled={submitted}
             >
               {submitted ? (
